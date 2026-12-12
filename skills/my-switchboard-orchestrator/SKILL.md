@@ -297,6 +297,25 @@ What the reviewers get in a full review depends on what is being reviewed.
 6. Have the implementer make the agreed fixes, rerun the checks that cover what the fixes touched, check the callers of any contract the fixes changed and say which it checked, and leave the fixes uncommitted.
 7. Repeat until a round finds nothing that would change behavior, fix a bug, or prevent a costly change later. Then have the implementer commit and push the final state.
 
+### When the rounds keep coming
+
+#### Plans
+
+Stop and report to the user when a plan has had three full rounds of review, before running a fourth. Each round on a plan tends to add detail, and each added detail gives the next round more to review, so the rounds can continue without making the plan better. In the report, say what each round found, why the orchestrator thinks the rounds keep coming, and what it recommends: stop, change the approach, or run another round. Some common causes, with what to recommend for each:
+
+- The reviewers disagree on how to handle a case, and the plan changes back and forth. Recommend one way to handle it, with the reason.
+- Each round's findings are smaller than the last round's. Recommend stopping.
+- The plan writer answered findings by adding detail that the implementer would decide while writing the code. Recommend removing that detail from the plan and stopping.
+- The reviewers found problems in the existing code base that the planned change doesn't cause. List each one, and let the user decide whether to fix it in this plan, fix it separately, or leave it.
+
+#### Code changes
+
+A code review runs until a round finds no bug. Stop and report to the user only when the fixes keep causing new findings, because that usually means the approach is wrong, and another round won't fix that. In the report, say what each round found, what the fixes broke, and what the orchestrator recommends: stop, change the approach, or run another round. Some common causes, with what to recommend for each:
+
+- A fix for one finding breaks another part of the change, because the parts depend on each other in a way the approach didn't account for. Recommend a different approach, and say which.
+- The reviewers disagree on how to handle a case, and the fixes go back and forth. Recommend one way to handle it, with the reason.
+- The reviewers found problems in the existing code base that the change doesn't cause. List each one, and let the user decide whether to fix it in this change, fix it separately, or leave it.
+
 ### While the user is iterating on a change
 
 The user is iterating on a change when the user asks for an adjustment, looks at the result, and then asks for the next adjustment, as often happens when the user is adjusting how a screen looks. When the user says they are iterating, or their requests show it, hold the review and the commit until the user says the result is right.
