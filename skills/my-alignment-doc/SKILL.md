@@ -64,6 +64,6 @@ Length follows the number of statements the approver has to agree to, not the si
 ## Stop before the plan
 
 - Stop after the document. Write no milestone and no other part of the plan before the approver agrees.
-- Reply to whoever asked for the document with the file's path. In the reply, and not in the document, name the open questions, the one tradeoff most likely to change the approver's answer, and anything you found that contradicts the brief. Don't restate the proposal in the reply, because the approver agrees to the text in the file.
+- Reply to whoever asked for the document with the file's path. In the reply, point to the document's open questions and to the tradeoff in it that is most likely to change the approver's answer, and report anything you found that contradicts the brief. Keep that report out of the document. Don't restate the proposal in the reply, because the approver agrees to the text in the file.
 - When the approver answers an open question or asks for a change, edit the document in place. Move each answer into the body, remove it from the open questions, correct or remove the sentence that counts them, and update each statement and example the answer affects. Add no change log.
 - After the approver agrees, the plan continues below the agreed text or links to it. The plan does not restate the document, because a second version can drop the exception the approver cared about. If planning or building shows that an agreed outcome has to change, bring the change to the approver and update the document.
