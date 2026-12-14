@@ -49,6 +49,7 @@ The table is generated. To change a row, edit `metadata.short-description` or `m
 | `my-tdd` | Automatic | Fixing a bug that has a cheap test path, or any change where a failing test should come first. | "Bug: `slugify('Hello, World!')` returns `hello,-world!`. Fix it." |
 | `my-technical-writing` | Automatic | Writing a document a reader sees cold: a README, docs, a design doc, a plan, a ticket, or a commit message. | "Write a README section on how to run the tests." |
 | `my-unslop` | Automatic | Cleaning up or reviewing existing text against the writing rules, or redoing the agent's last reply when it broke them. | "Clean up this paragraph: ..." |
+| `my-alignment-doc` | Manual | Agreeing on the problem and the solution before a plan's milestones are written. Writes a short, exact proposal as the opening of the plan's file, or as its own file. | `/my-alignment-doc plans/2026-11-03-archive-build-logs.md` |
 | `my-architect` | Manual | The design of new code is still open: a module, API, or data model with several workable shapes. Proposes two or three designs as real types and signatures, recommends one, and stops. | `/my-architect a cache for the pricing API` |
 | `my-create-git-worktree` | Manual | Starting a branch in its own folder next to the repo, from the remote's latest base. | `/my-create-git-worktree ui-updates` |
 | `my-engineering-principles` | Manual | Loading the index of engineering principles. Other skills link to individual principles, so this is rarely needed. | `/my-engineering-principles` |
