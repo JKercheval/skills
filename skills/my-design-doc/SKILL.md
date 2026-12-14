@@ -55,6 +55,7 @@ Each item below applies only in the situation it names. None of them is a part t
 - When the design changes who or what can call a part, or read or change data, say who could before and who could after.
 - When a part could stop working without anyone seeing it, such as a job that no longer runs, say how an operator would find out.
 - When the design depends on something that has not been tried, such as a limit of a service or a feature of a library, say so. Say what would test it, whether the test runs before the plan is written or as a step of the release, and what would change if it fails.
+- When the design implements an outside standard, such as a protocol specification, say which of its rules come from the standard and which are the design's own. Check those rules against the standard's text and not a summary of it, and say where the design departs from the standard and why.
 - When the approach makes something worse, or leaves part of the problem unsolved, say what and for whom.
 
 ## Check the draft
