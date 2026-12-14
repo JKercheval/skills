@@ -80,7 +80,8 @@ Two ways of working use the same skills: you directing one agent in Claude Code 
 |---|---|---|
 | Agree the approach | Discuss it. `/my-architect` when the shape is still open | Plan mode: agents investigate. The orchestrator settles what the evidence settles and brings you every choice of scope, direction, or tradeoff |
 | Agree what will be built | `/my-alignment-doc`. It writes a short proposal as the opening of the plan's file and stops for your agreement | A writer agent gets `/my-alignment-doc`. The orchestrator brings you the document with its open questions, and no plan is written until you agree |
-| Write the plan | `/my-implementation-plan`, which adds the milestones below the agreed alignment doc, or `/my-project-plan` when the work is not all code | The writer agent gets `/my-implementation-plan` with the decisions and their reasons |
+| Agree how it will be built | Only when the parts of the project have to agree with each other: `/my-design-doc`. It writes the design as its own file and stops for your agreement | A writer agent gets `/my-design-doc`. Reviewer agents check the document against the code, and the orchestrator then brings it to you with its open questions |
+| Write the plan | `/my-implementation-plan`, which adds the milestones below the agreed alignment doc and links to the design doc when there is one, or `/my-project-plan` when the work is not all code | The writer agent gets `/my-implementation-plan` with the decisions and their reasons |
 | Read the plan | You, before any agent reviews it | You, before any review round |
 | Review the plan | `/my-implementation-plan-review` (`/my-project-plan-review` for a project plan), ideally in the other tool, then `/my-review-ai-feedback` to decide | Reviewer agents get `/my-implementation-plan-review` or `/my-project-plan-review`. Disputes come to you, and you approve the plan |
 | Build | `/my-implementation-plan-execute`, which stops after each milestone. `/my-figure-it-out` for a task with no plan | Execute mode: the implementer builds one milestone and leaves it uncommitted |
@@ -96,8 +97,9 @@ Two ways of working use the same skills: you directing one agent in Claude Code 
 2. Run `/my-architect` if the shape is still open. It proposes two or three designs as real types and signatures, recommends one, and stops.
 3. Review and adjust the sketch in conversation until you agree.
 4. Run `/my-alignment-doc`. It writes a short proposal that says what the problem is, what the solution is, and what the solution does in the hard cases, and it stops for your agreement.
-5. Write the plan with `/my-implementation-plan`. It adds the milestones below the agreed alignment doc. The agreed sketch is part of the discussion, so the plan builds on it. Its first milestone is usually filling in the stubs.
-6. Review it with `/my-implementation-plan-review`, ideally in the other tool, and decide what to change with `/my-review-ai-feedback`. Then build it with `/my-implementation-plan-execute`, which stops after each milestone for your review.
+5. If the parts of the project have to agree on a contract or on stored data, run `/my-design-doc`. It writes how the solution will be built, at the level of its parts, and stops for your agreement.
+6. Write the plan with `/my-implementation-plan`. It adds the milestones below the agreed alignment doc. The agreed sketch is part of the discussion, so the plan builds on it. Its first milestone is usually filling in the stubs.
+7. Review it with `/my-implementation-plan-review`, ideally in the other tool, and decide what to change with `/my-review-ai-feedback`. Then build it with `/my-implementation-plan-execute`, which stops after each milestone for your review.
 
 If the approach is already clear from the discussion, skip step 2.
 
