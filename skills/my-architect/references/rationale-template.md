@@ -1,6 +1,6 @@
 # Rationale template
 
-The shape of the reply in step 5. About one page, with sentence-case headings. Replace each note with real content, and drop a section only when it genuinely doesn't apply.
+The shape of the reply in step 5, with sentence-case headings. Replace each note with real content, and drop a section only when it genuinely doesn't apply.
 
 ## Problem
 
