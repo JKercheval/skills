@@ -59,7 +59,7 @@ Read the draft as someone who has only the document.
 - Ask who would be worse off after the change, and what part of the problem would remain. If the document does not say, add it.
 - For each open question, read the document as if a different answer had been chosen, and confirm that the question names everything that would change.
 
-Length follows the number of statements the approver has to agree to, not the size of the project. A small change takes a few paragraphs, and most documents fit on one or two pages. Leave out the history of the discussion. Don't shorten a document by making a behavior less exact.
+Length follows the number of statements the approver has to agree to, not the size of the project. A small change takes a few paragraphs. Leave out the history of the discussion. Don't shorten a document by making a behavior less exact.
 
 ## Stop before the plan
 
