@@ -12,8 +12,6 @@ This one has a table of the parts, because five parts are involved and each need
 >
 > A new archive job would copy each build's log from the search cluster to one compressed file in file storage, 30 days after the build finishes, and would then remove the log from the cluster. The builds table would record where each log is, and the log service would read that record to fetch a log from the right place. We chose one file for each build and an explicit record of its location because, with both, the log service would open an archived log with one read of file storage.
 >
-> One question is open. It is at the end, and the rest of this document assumes the recommended answer.
->
 > ## The parts
 >
 > | Part | Responsible for | What would change |

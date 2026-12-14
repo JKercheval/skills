@@ -30,8 +30,6 @@ This one states the problem as a measurement, and it says which of its figures a
 >
 > Kiln's search cluster for build logs costs $38,000 a month, and the cost grows about 6% each month. Almost all of that pays for logs that nobody searches: logs of builds that finished more than 30 days ago are 91% of what the cluster stores, and they get 0.4% of the searches and 3% of the views. We propose keeping each log searchable for 30 days and then moving it to file storage, where it would still open from its build page but could no longer be found by search. We estimate that this would bring the monthly cost to about $8,500.
 >
-> One question is open. It is at the end, and the rest of this document assumes the recommended answer.
->
 > ## Where the money goes
 >
 > The cluster holds four years of logs, and its cost depends on how much it holds, not on how often anyone reads it. The figures above come from the March infrastructure bill and 90 days of access logs. The $8,500 is an estimate at the provider's current prices: about $7,000 for a cluster that holds 30 days of logs, and about $1,500 for file storage.
