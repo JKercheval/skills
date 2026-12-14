@@ -17,7 +17,7 @@ A part is a piece of the system that can be built or changed on its own and that
 
 The document has two types of readers. The first is the engineer or group of engineers who has to agree to it, called the approver below. Write for a colleague who knows the system and was not in the discussion, even when the approver was. After the opening, the approver can say how the solution would be built and why it would be built that way. After one reading, they can answer "yes, write the plan" or "change this first", and they can say which part would handle a case the document does not mention. The second type of reader is the agent that writes an implementation plan from the document. It treats each statement in the document as a requirement, and each detail the document leaves out as its own to choose.
 
-Read the alignment doc before you write, and link to it in the document's first lines. The design builds what the alignment doc says, so don't restate it. If the alignment doc still lists open questions, design for its recommended answers and say so in the reply. If the design shows that a statement in the alignment doc has to change, or meets a choice that the alignment doc does not settle and that its approver might make differently, list that as an open question in the design doc and report it in the reply. Ask first only if you cannot recommend a design without the answer. When there is no alignment doc, start the document with two or three sentences that say what is being built and why.
+Read the alignment doc before you write, and link to it in the document's first lines. The design builds what the alignment doc says. Don't summarize the alignment doc or copy its sections into the design doc, because a second version can leave out an exception that its approver cared about. Mention a behavior from it where the design says which part delivers that behavior. If the alignment doc still lists open questions, design for its recommended answers and say so in the reply. If the design shows that a statement in the alignment doc has to change, or meets a choice that the alignment doc does not settle and that its approver might make differently, list that as an open question in the design doc and report it in the reply. Ask first only if you cannot recommend a design without the answer. When there is no alignment doc, start the document with two or three sentences that say what is being built and why.
 
 Write the design doc as its own file, which each implementation plan links to. If the user gave a path after the skill name, write there. Otherwise use the repo's existing location for design docs or plans if it has one, and otherwise ask where to save it. Treat anything else the user typed after the skill name as context for the document.
 
@@ -61,14 +61,14 @@ Each item below applies only in the situation it names. None of them is a part t
 
 Read the draft as someone who has only the document and the alignment doc.
 
-- Apply the two-teams test to each part and each contract. Where the document fails it, add the missing sentence or list the choice as an open question. Cut a detail that the parts need not agree on and that the approver would accept either way.
+- Apply the two-teams test to each part and each contract. Where the document fails it, add the missing sentence or list the choice as an open question. Cut a detail that the parts need not agree on, that would be easy to change later, and that the approver would accept either way.
 - Read the alignment doc again, and confirm that the design delivers each of its statements, including what it says would happen in its hard situations.
 - Follow the hardest case through the parts. Confirm that no step needs data or an operation that no part provides, and that when the system stops between two steps, one part is responsible for finishing the work.
 - Pick a failure the document leaves out, and point to the words that decide which part handles it. If you need a fact from the discussion to decide it, put that fact in the document.
 - Ask what gets worse under this design, such as what costs more, runs slower, or is harder to change later. If the document does not say, add it.
 - For each open question, read the document as if a different answer had been chosen, and confirm that the question names everything that would change.
 
-Length follows the number of decisions the approver has to agree to, not the size of the project. Cut what the plan can decide, anything said twice, anything the alignment doc already says, and the history of the discussion. Don't shorten a document by making a contract less exact.
+Length follows the number of decisions the approver has to agree to, not the size of the project. Cut anything said twice and the history of the discussion. Don't shorten a document by making a contract less exact.
 
 ## Stop before the plan
 
