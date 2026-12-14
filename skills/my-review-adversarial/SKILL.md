@@ -23,7 +23,7 @@ Each reviewer gets a different lens, so their findings overlap only where a prob
 
 Record how a reviewer gets the diff: the exact command, the base and head refs, and the list of changed files with line counts (`git diff --stat`). Reviewers run the command themselves. Do not paste a large diff into their prompts.
 
-**Large changes.** If one reviewer can't read the whole diff with care (many subsystems, or thousands of changed lines), split the changed files into two or three areas along module boundaries, and run the lenses per area. Keep the total at about six reviewers. Tell the user how you split it before you spawn anyone.
+**Large changes.** If one reviewer can't read the whole diff with care (many subsystems, or thousands of changed lines), split the changed files into two areas along module boundaries, and run the lenses per area. Keep the total at about six reviewers. Tell the user how you split it before you spawn anyone.
 
 ## Step 2. State the intent
 
