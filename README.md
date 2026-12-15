@@ -88,7 +88,7 @@ Two ways of working use the same skills: you directing one agent in Claude Code 
 | Review the change | `/my-review-code`. `/my-review-adversarial` for a large or risky change. "What could this break?" for impact outside the diff | Switchboard's review workflows, with its builtin `code-review` and `analyze-ai-reviews` prompts. `/my-review-ai-feedback` when a round runs without a workflow |
 | Decide what to act on | `/my-review-ai-feedback` | The orchestrator settles technical findings and brings you the rest |
 | Re-review after fixes | `/my-review-followup` drafts the brief for the next reviewer | Another round with the same reviewers, with what is already decided in the brief |
-| Before the PR | `/my-review-pre-pr` | A new reviewer gets `/my-review-pre-pr`. The implementer drafts with `my-pr-description` |
+| Before the PR | `/my-review-pre-pr` | The implementer drafts with `my-pr-description`, and a reviewer checks the description against the diff. A new reviewer gets `/my-review-pre-pr` when the whole PR needs another review |
 | Open the PR | You | The orchestrator proposes it and opens it on your yes |
 
 **Building something where the design isn't settled.**

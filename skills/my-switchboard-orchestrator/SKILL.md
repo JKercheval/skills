@@ -333,21 +333,20 @@ In plan mode, the plan is done when every question is answered or deferred, the 
 
 In analysis mode, the analysis is done when the question is answered with its confidence stated, or shown to be unanswerable with this data, and the write-up is reviewed, committed, and accepted by the user.
 
-In execute mode, at the end of a task, and of each milestone in a longer one, when it took more than one round, have a reviewer look once at everything it changed since it started, not the whole branch, which may hold other work. A round that reviews only fixes never covers the whole change, and a task that took one full round has already had the whole change reviewed.
+**Reviewing the whole change, in execute mode.** Each round reviews only the diff since the last reviewed commit, so the rounds establish that each piece is right. They do not establish that the finished change works as a whole: that its parts fit together, that nothing is left over from earlier attempts, and that it does what the plan says. A review of the whole change, at the end of a task or milestone and before a pull request, is for that.
 
-**Before the pull request.** When the work is ready for a pull request, run one more full review of the whole PR, by a reviewer that took no part in the work:
+Run it when a reviewer who reads the whole change now could find a problem the earlier rounds could not have found, and skip it when it would repeat them. The more the change differs from what a reviewer last read as a whole, the more such a review can find. For example, a change that had one full review and one small round of fixes has already been read as a whole in nearly its final form. A change that took several rounds because each round found new problems has not, and neither has a pull request whose milestones were each read by different reviewers. Say in the report whether the whole change was reviewed again, and why.
+
+At the end of a task or milestone, the whole change is everything the task or milestone changed since it started, not the whole branch, which may hold other work. Before a pull request, it is the branch against its base.
+
+**Before the pull request.** When the work is ready for a pull request, the implementer drafts its description, and a reviewer checks the description against the final diff.
 
 - If the implementer has changed code since it last ran every check the repository's instructions name, have it run them again first.
 - Have the implementer draft the title and description with its `my-pr-description` skill, named in the brief, and take the screenshots or recordings that skill asks for. This is the only point in the work where it takes them. It saves the body as `.pr-evidence/<branch>/pr-body.md` and the title as `pr-title.txt` in the same folder, and reports both in full.
-- Create a new reviewer agent for it, because the earlier reviewers have already reached conclusions in their rounds.
-- Start its message with `/my-review-pre-pr` (`$my-review-pre-pr` for a Codex agent), then the plan path when the work came from a plan, then the rest of this list.
-- Its scope is the whole PR diff, the branch against its base, not only the last task.
-- Give it the implementer's draft title and description and the implementer's report of how it started the app, and ask it to check every claim in the description against the diff.
+- Give a reviewer the draft title and description and the implementer's report of how it started the app, and ask it to check every claim in the description against the final diff. One of the earlier reviewers can do this when the whole pull request is not reviewed again.
+- When the whole pull request is reviewed again, create a new reviewer agent for it, because the earlier reviewers have already reached conclusions in their rounds. Start its message with `/my-review-pre-pr` (`$my-review-pre-pr` for a Codex agent), then the plan path when the work came from a plan, then the check of the description, so that one reviewer does both.
 - When the description references a screenshot or recording, the reviewer starts the app itself, looks at the same screen, and says whether it matches, rather than taking the file as proof.
-- Run it whatever the earlier rounds covered, even when the PR is one commit.
-- Its findings go through the loop like any round's: fixes, re-review, then the final commit and push. After the fixes, the implementer revises the description and retakes any screenshot or recording the fixes changed.
-
-When the PR holds one task, this review replaces the end-of-task review above, so the whole change is not reviewed twice.
+- Findings about the code go through the review loop like any round's. After the fixes, the implementer revises the description and retakes any screenshot or recording the fixes changed.
 
 ## Reviewing a pull request someone else wrote
 
