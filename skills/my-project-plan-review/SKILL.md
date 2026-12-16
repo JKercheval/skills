@@ -64,7 +64,7 @@ One-line bullets: sound decisions that should not be revisited.
 
 Ordered by severity, most severe first. Omit this section if there's nothing substantive. Each finding stands alone:
 
-- **[Critical | Important | Optional]** One-line summary. (Confirmed or unconfirmed.)
+- **[Critical | Important | Optional]** One-line summary that says what goes wrong, not a description of what the plan does. (Confirmed or unconfirmed.)
   - *Analysis:* what the problem actually is, specifically, and why it's a problem: the reasoning or evidence.
   - *Impact:* the concrete consequence for the project.
   - *Resolution:* a specific change to the plan, or the question that must be answered first.

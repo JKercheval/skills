@@ -33,7 +33,7 @@ When the explorers return, reconcile their findings. Merge overlaps, and resolve
 
 **If the question is specific** (yes or no, where, which, does X happen), the first sentence answers it, with the `file:line` that shows it. For example: "Yes, cancelling runs has an N+1: `cancel_runs` in `runs.py:88` loads each run separately inside the loop." The explanation follows.
 
-**If the question is about placement** ("where should this live", "which package owns this", "is this the right layer"), end with one recommendation and the reason for it.
+**If the question is about placement** ("where should this live", "which package owns this", "is this the right layer"), the first sentence gives one recommendation and the reason for it. The explanation follows.
 
 **For an explanation**, use these sections, and drop any that don't apply:
 
