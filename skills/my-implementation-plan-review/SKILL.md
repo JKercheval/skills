@@ -57,7 +57,7 @@ One-line bullets: sound decisions that should not be revisited. This exists to p
 
 A list ordered by severity, most severe first. Omit this section if there's nothing substantive to report. Each finding stands alone:
 
-- **[Critical | Important | Optional]** One-line summary: a scannable headline, not the full problem.
+- **[Critical | Important | Optional]** One-line summary: a scannable headline that says what goes wrong, not a description of what the plan does.
   - *Analysis:* first, what the problem actually is, specifically, beyond the headline (which retry, papering over what, where it should have been handled). Then why it's a problem: the reasoning, mechanism, or evidence. Skip only if the summary is genuinely self-evident on both counts.
   - *Impact:* the concrete consequence. "Fails at dataset size Y", not "might not scale".
   - *Resolution:* either a specific recommended approach with a real example, or the open question that must be answered first, whichever the finding needs. Give both only if both genuinely apply.
