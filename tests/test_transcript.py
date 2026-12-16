@@ -150,6 +150,22 @@ def test_summarize_tool_extracts_command_from_codex_javascript() -> None:
     assert tr.summarize_tool("exec", js) == "exec: git show abc123 --stat"
 
 
+def test_summarize_tool_keeps_skill_reads_after_other_commands() -> None:
+    call = 'tools.exec_command({cmd:"ls"}); tools.exec_command({cmd:"cat ' + "x" * 200
+    call += ' skills/my-tdd/SKILL.md skills/my-how/SKILL.md"})'
+    summary = tr.summarize_tool("exec", call)
+    assert "ls" in summary
+    assert "skills/my-tdd/SKILL.md" in summary
+    assert "skills/my-how/SKILL.md" in summary
+
+
+def test_shortening_keeps_similarly_named_skill_paths() -> None:
+    detail = "cat skills/my-how/SKILL.md " + "x" * 200 + " my-how/SKILL.md"
+    summary = tr.shorten(detail)
+    assert "skills/my-how/SKILL.md" in summary.split()
+    assert "my-how/SKILL.md" in summary.split()
+
+
 def test_summarize_tool_without_known_argument_is_just_the_name() -> None:
     assert tr.summarize_tool("TodoWrite", {"todos": []}) == "TodoWrite"
 
@@ -220,6 +236,44 @@ def test_main_writes_condensed_file(tmp_path: Path) -> None:
     assert text.startswith(f"# Condensed claude transcript: {source}\n# 5 entries\n")
     assert "[2026-09-28 10:00] USER: Fix the bug in slug.py" in text
     assert "x" * 100 not in text
+    assert out.stat().st_mode & 0o077 == 0
+
+
+def test_private_transcript_replaces_public_file(tmp_path: Path) -> None:
+    out = tmp_path / "review.txt"
+    out.write_text("old")
+    out.chmod(0o644)
+    tr.write_private(out, "new")
+    assert out.read_text() == "new"
+    assert out.stat().st_mode & 0o777 == 0o600
+    assert list(tmp_path.iterdir()) == [out]
+
+
+@pytest.mark.parametrize("tool", ["claude", "codex"])
+def test_session_id_selects_an_older_transcript_or_reports_no_match(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tool: str,
+) -> None:
+    monkeypatch.setenv("CLAUDE_HOME", str(tmp_path))
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path))
+    for index, session_id in enumerate(["abc", "abc-new"]):
+        if tool == "claude":
+            path = tr.claude_project_dir(tmp_path, tmp_path) / f"{session_id}.jsonl"
+            lines = claude_lines()
+        else:
+            path = tmp_path / "sessions" / f"rollout-{index}.jsonl"
+            lines = codex_lines(str(tmp_path))
+            header = json.loads(lines[0])
+            header["payload"]["id"] = session_id
+            lines[0] = json.dumps(header)
+        write_file(path, lines, time.time() + index)
+        if index == 0:
+            older = path
+    out = tmp_path / "out.txt"
+    args = ["--cwd", str(tmp_path), "--out", str(out), "--session-id"]
+    assert tr.main([*args, "missing"]) == 1
+    assert not out.exists()
+    assert tr.main([*args, "abc"]) == 0
+    assert str(older) in out.read_text()
 
 
 def test_main_reports_missing_transcript(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -327,7 +381,7 @@ def test_collect_exchanges_drops_messages_sent_before_the_window(tmp_path: Path)
     assert "TLDR?" in text
 
 
-@pytest.mark.parametrize("extra", [["--tool", "codex"], ["--cwd", "/work/repo"], ["--path", "t.jsonl"]])
+@pytest.mark.parametrize("extra", [["--tool", "codex"], ["--cwd", "/work/repo"], ["--path", "t.jsonl"], ["--session-id", "abc"]])
 def test_main_since_days_rejects_options_it_would_ignore(extra: list[str], capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit):
         tr.main(["--since-days", "7", *extra])

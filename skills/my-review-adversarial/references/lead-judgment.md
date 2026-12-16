@@ -15,7 +15,7 @@ You have the conversation and can read the code yourself. Use both.
 
 ## Filtering principles
 
-**Nitpick inflation.** Reviewers fill their reviews. If they find nothing critical, they inflate nits. If a reviewer's findings are all nits and preferences, the code is probably fine. Say so.
+**Preferences.** Separate preferences from defects. A list of minor suggestions says little about which paths the reviewers checked.
 
 **Hypothetical versus actual.** "What if someone passes null here?" is a finding only if a caller can actually pass null. Trace the call sites. If the input is validated upstream or the types prevent it, dismiss the finding.
 
@@ -29,21 +29,10 @@ You have the conversation and can read the code yourself. Use both.
 - Patterns flagged that are consistent with the rest of the codebase.
 - Suggestions that conflict with constraints you know about.
 
-These are honest mistakes from reviewers with limited information. Dismiss them plainly.
-
-## When reviewers are right
-
-Don't dismiss a finding because it's uncomfortable. The point of adversarial review is to catch what you'd miss. A finding deserves attention when:
-
-- Reviewers with different lenses flag it independently.
-- It names a concrete execution path, not a hypothetical.
-- It shows a gap in your own understanding of the code.
-- You read it and think "...yeah, actually".
-
-Be especially careful before dismissing security findings and correctness bugs, even when only one reviewer raised them.
+Check whether the change makes an existing problem reachable or worse before dismissing the finding.
 
 ## Calibrating the verdict
 
-A good verdict is useful, not comprehensive. The user should be able to fix the Act on items and ship with confidence. More than five Act on items usually means you aren't filtering hard enough.
+Trace each claimed failure from a reachable input to its consequence. For a maintainability problem, identify a concrete cost, such as having to change two independent definitions of the same contract. If a claim depends on evidence you lack, say what would resolve it.
 
-The Dismissed section is not busywork. It lets the user see what you rejected and override you where they disagree.
+Keep every distinct blocker the evidence supports, including those raised by a single reviewer. Check security and correctness findings especially carefully. State why you dismissed each rejected finding so the user can challenge the decision.

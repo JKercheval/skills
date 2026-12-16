@@ -12,7 +12,7 @@ all projects and both tools, and prints each user message with an excerpt of the
 answered. Sessions run by scripts (`claude -p`, `codex exec`) are skipped.
 
 Usage:
-    python3 transcript.py [--cwd DIR] [--tool auto|claude|codex] [--path FILE] [--out FILE]
+    python3 transcript.py [--cwd DIR] [--tool auto|claude|codex] [--session-id ID | --path FILE] [--out FILE]
     python3 transcript.py --since-days N [--out FILE]
 """
 
@@ -23,6 +23,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import time
 from dataclasses import dataclass
 from datetime import datetime
@@ -47,6 +48,7 @@ TOOL_SUMMARY_CHARS = 160
 LEADING_CD = re.compile(r"""^cd\s+("[^"]*"|'[^']*'|\S+)\s*(&&|;)\s*""")
 # Codex wraps shell commands in JavaScript: tools.exec_command({cmd:"..."}).
 CODEX_EXEC_CMD = re.compile(r'cmd:\s*"((?:[^"\\]|\\.)*)"')
+SKILL_PATH = re.compile(r"[\w./~+-]*/SKILL\.md\b")
 # How each tool marks a session someone typed in. `claude -p` records `sdk-cli`, and `codex exec`
 # records `codex_exec`.
 INTERACTIVE_CLAUDE_ENTRYPOINTS = ("cli", "claude-desktop")
@@ -74,10 +76,10 @@ def newest(paths: list[Path]) -> Path | None:
     return max(paths, key=lambda path: path.stat().st_mtime, default=None)
 
 
-def find_claude_transcript(cwd: Path, claude_home: Path) -> Path | None:
-    """Return the most recently modified Claude Code transcript for `cwd`."""
+def find_claude_transcript(cwd: Path, claude_home: Path, session_id: str | None = None) -> Path | None:
+    """Claude Code names the transcript file after its session."""
     folder = claude_project_dir(cwd, claude_home)
-    return newest(list(folder.glob("*.jsonl"))) if folder.is_dir() else None
+    return newest([p for p in folder.glob("*.jsonl") if session_id is None or p.stem == session_id])
 
 
 def codex_session_meta(path: Path) -> dict[str, object]:
@@ -130,14 +132,18 @@ def interactive_sessions(since: float, claude_home: Path, codex_home: Path) -> l
     return sorted(found, key=lambda path: path.stat().st_mtime)
 
 
-def find_codex_transcript(cwd: Path, codex_home: Path) -> Path | None:
-    """Return the most recently modified Codex transcript whose session started in `cwd`."""
+def find_codex_transcript(cwd: Path, codex_home: Path, session_id: str | None = None) -> Path | None:
+    """Match the session ID in the header because the filename also includes a timestamp."""
     files = sorted(
         (codex_home / "sessions").glob("**/rollout-*.jsonl"),
         key=lambda path: path.stat().st_mtime,
         reverse=True,
     )
-    return next((path for path in files if codex_session_cwd(path) == str(cwd)), None)
+    for path in files:
+        meta = codex_session_meta(path)
+        if meta.get("cwd") == str(cwd) and (session_id is None or meta.get("id") == session_id):
+            return path
+    return None
 
 
 def clean_user_text(text: str) -> str:
@@ -150,12 +156,17 @@ def shorten(detail: str) -> str:
     Reduce a tool argument to its identifying part: the command inside Codex's JavaScript wrapper,
     without leading `cd` prefixes, on one line, truncated with an ellipsis.
     """
-    if match := CODEX_EXEC_CMD.search(detail):
-        detail = match.group(1).replace("\\n", " ")
+    # A single tool call can read several skills after the first command or beyond the excerpt.
+    skills = dict.fromkeys(SKILL_PATH.findall(detail))
+    if commands := CODEX_EXEC_CMD.findall(detail):
+        detail = "; ".join(commands).replace("\\n", " ")
     detail = " ".join(detail.split())
     while match := LEADING_CD.match(detail):
         detail = detail[match.end() :]
-    return detail if len(detail) <= TOOL_SUMMARY_CHARS else detail[:TOOL_SUMMARY_CHARS] + "…"
+    summary = excerpt(detail, TOOL_SUMMARY_CHARS)
+    visible = set(SKILL_PATH.findall(summary))
+    missing = [path for path in skills if path not in visible]
+    return " ".join([summary, *missing])
 
 
 def summarize_tool(name: str, arguments: object) -> str:
@@ -329,14 +340,25 @@ def collect_exchanges(since: float, claude_home: Path, codex_home: Path) -> tupl
     return header + "\n".join(parts), sessions, messages
 
 
-def choose_transcript(cwd: Path, tool: str, claude_home: Path, codex_home: Path) -> Path | None:
-    """Return the current session's transcript: the newest match for the requested tool."""
+def choose_transcript(
+    cwd: Path, tool: str, claude_home: Path, codex_home: Path, session_id: str | None = None,
+) -> Path | None:
+    """Return the newest transcript matching all supplied criteria."""
     candidates: list[Path] = []
-    if tool in ("auto", "claude") and (found := find_claude_transcript(cwd, claude_home)):
+    if tool in ("auto", "claude") and (found := find_claude_transcript(cwd, claude_home, session_id)):
         candidates.append(found)
-    if tool in ("auto", "codex") and (found := find_codex_transcript(cwd, codex_home)):
+    if tool in ("auto", "codex") and (found := find_codex_transcript(cwd, codex_home, session_id)):
         candidates.append(found)
     return newest(candidates)
+
+
+def write_private(path: Path, text: str) -> None:
+    """Replace even a previously public output file without exposing the new text."""
+    with tempfile.TemporaryDirectory(dir=path.parent) as folder:
+        output = Path(folder) / "transcript"
+        output.touch(mode=0o600)
+        output.write_text(text, encoding="utf-8")
+        output.replace(path)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -344,7 +366,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--cwd", type=Path, help="the session's working directory (default: the current one)")
     parser.add_argument("--tool", choices=("auto", "claude", "codex"), default="auto")
-    parser.add_argument("--path", type=Path, help="a transcript file to condense, instead of finding one")
+    session = parser.add_mutually_exclusive_group()
+    session.add_argument("--path", type=Path, help="a transcript file to condense, instead of finding one")
+    session.add_argument("--session-id", help="match this session exactly in the working directory")
     parser.add_argument("--out", type=Path, help="write here instead of standard output")
     parser.add_argument(
         "--since-days",
@@ -353,8 +377,8 @@ def main(argv: list[str] | None = None) -> int:
         "in the last N days, across projects and both tools",
     )
     args = parser.parse_args(argv)
-    if args.since_days is not None and (args.cwd or args.path or args.tool != "auto"):
-        parser.error("--since-days covers every project and both tools, so it can't be combined with --cwd, --tool, or --path")
+    if args.since_days is not None and (args.cwd or args.path or args.session_id or args.tool != "auto"):
+        parser.error("--since-days can't be combined with --cwd, --tool, --session-id or --path")
 
     claude_home = Path(os.environ.get("CLAUDE_HOME", "~/.claude")).expanduser()
     codex_home = Path(os.environ.get("CODEX_HOME", "~/.codex")).expanduser()
@@ -362,13 +386,13 @@ def main(argv: list[str] | None = None) -> int:
         since = time.time() - args.since_days * 86400
         text, sessions, messages = collect_exchanges(since, claude_home, codex_home)
         if args.out:
-            args.out.write_text(text, encoding="utf-8")
+            write_private(args.out, text)
             print(f"Wrote {len(text):,} characters ({sessions} sessions, {messages} messages) to {args.out}")
         else:
             sys.stdout.write(text)
         return 0
     cwd = (args.cwd or Path.cwd()).resolve()
-    source = args.path or choose_transcript(cwd, args.tool, claude_home, codex_home)
+    source = args.path or choose_transcript(cwd, args.tool, claude_home, codex_home, args.session_id)
     if source is None:
         print(f"No transcript found for {cwd} ({args.tool}).", file=sys.stderr)
         return 1
@@ -378,7 +402,7 @@ def main(argv: list[str] | None = None) -> int:
     entries = parse_codex(lines) if tool == "codex" else parse_claude(lines)
     text = render(entries, source, tool)
     if args.out:
-        args.out.write_text(text, encoding="utf-8")
+        write_private(args.out, text)
         print(f"Wrote {len(text):,} characters ({len(entries)} entries) from {source} to {args.out}")
     else:
         sys.stdout.write(text)

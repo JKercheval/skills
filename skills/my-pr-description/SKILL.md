@@ -48,14 +48,14 @@ Take a screenshot when the change is in how a page looks: where elements sit, th
 
 Take screenshots and recordings once, when you write this description, not during the work, with the tools and commands in [capturing-evidence.md](references/capturing-evidence.md). That file also says where to save them (`.pr-evidence/<branch>/`, kept out of git) and how `gh pr create --attach` uploads them. Look at each file before you present it. Reference it in this section by its local path with alt text, as `![what it shows](.pr-evidence/<branch>/<file>)`. If a screenshot shows account details or other private data, don't reference it; say what it would have shown. If you have no tool to take screenshots with, say so here instead of skipping.
 
-## Writing the sentences
+## What the reviewer needs
 
 - The title says what the PR does. The body opens with what was wrong or missing, then what a person sees now.
 - Don't walk through the diff or paste the commit log. The diff shows how the code works. The Decisions section says why the change is shaped as it is.
-- Write for a reader who knows the product but was not in the conversation and hasn't read the issue. Define a project term in the sentence where it first appears, then use it. Say in a clause what each linked issue is about.
+- Explain what each linked issue is about so the reviewer can follow the description without opening it.
 - Expand every ticket ID, milestone label, or codename the first time it appears. Link the issue the PR closes, the PR it reverts or depends on, and the plan item it implements.
 - Leave out speculation about future work, a list of every file, and any measurement other than the ones the change set out to move.
-- Follow the rules in [my-technical-writing](../my-technical-writing/SKILL.md) for every sentence.
+- Apply [the technical writing guidance](../my-technical-writing/SKILL.md) and the global writing rules. Keep the PR structure above.
 
 ## Example
 
@@ -83,7 +83,7 @@ Body:
 
 ## Notes for the reviewer
 
-- The worker's claim query, which picks the next deliveries to send, is where a mistake would matter most: two workers claiming the same row would send a customer a duplicate event. It uses `FOR UPDATE SKIP LOCKED`; the transaction boundary around it is the thing to check.
+- Two workers could send the same event twice if one releases the database lock before it records the claim. Check whether the worker records the claim in the same transaction as `FOR UPDATE SKIP LOCKED`.
 - Not verified: what happens when the database becomes unreachable in the middle of a retry. The worker logs the error and exits, and what the supervisor does after that was not tested.
 - The issue also asked for a per-endpoint retry limit. This PR uses one limit for every endpoint and does not add the setting.
 
@@ -91,5 +91,5 @@ Body:
 
 - `make test` passes, with 14 new tests in `test/webhooks/retry_test.py` for the backoff schedule, the 24-hour cutoff, the 4xx rule, and two workers claiming at once.
 - Without the change, the two-workers test fails with a duplicate delivery, and the cutoff test fails because the delivery is never marked dead.
-- Ran the worker against a local endpoint that returned 503 for two minutes and then 200. The delivery went through on the fifth attempt, and the endpoint's page listed each attempt: ![The endpoint's page listing five attempts, the last one delivered](.pr-evidence/webhook-retries/attempts.png)
+- We ran the worker against a local endpoint that returned 503 for two minutes and then 200. Attempts started at 0, 30, 90 and 210 seconds. The fourth succeeded. ![The endpoint's page lists four attempts and marks the fourth delivered](.pr-evidence/webhook-retries/attempts.png)
 ```

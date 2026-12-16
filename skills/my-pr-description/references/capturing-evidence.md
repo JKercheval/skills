@@ -1,19 +1,20 @@
 # Capturing evidence of a change
 
-Tools for screenshots and recordings, and how the files reach the pull request. Checked by running every command on 2026-11-02 with Playwright CLI 1.59 and gh 2.103.
+Use these commands to capture screenshots and recordings for a pull request. The Playwright commands were run on 2026-12-16 with Playwright CLI 1.59, and the `gh` commands on 2026-11-02 with gh 2.103. Check `playwright-cli --help` for the installed version's options.
 
 ## Default: the Playwright CLI
 
 Use it in Claude Code and in Codex. It runs its own browser from shell commands, needs no login, and shows nothing from the user's own browser sessions.
 
-- Check it is installed with `playwright-cli --help`. If the command is missing, say so in the description rather than skip the screenshot. To install: `npm install -g @playwright/cli@latest`.
-- Serve the page over HTTP before opening it: the CLI rejects `file:` URLs, and a screenshot taken after a rejected open is a blank page. For a static page, `python3 -m http.server 8765` from the folder that holds it.
-- Open: `playwright-cli open http://localhost:8765`.
-- To click or type, first run `playwright-cli snapshot`. It writes the page's elements with refs such as `e7` to a file under `.playwright-cli/` and prints that path. Then `playwright-cli click e7` or `playwright-cli fill e6 "<text>"`. The commands take refs, not CSS selectors.
-- Screenshot: `playwright-cli screenshot --filename=<path>.png`.
-- Recording: `playwright-cli video-start`, then the clicks and typing, then `playwright-cli video-stop --filename=<path>.webm`. The file name goes on `video-stop`; `video-start` takes no arguments.
-- To look at a recording, extract frames with `ffmpeg -i <path>.webm -vf fps=5 <folder>/%03d.png` when ffmpeg is installed, and view them.
-- When done: `playwright-cli close`, stop the server you started, and delete `.playwright-cli/` from the repository's folder. The CLI writes snapshots and console logs there, and git shows the folder as untracked.
+- Check for the CLI with `playwright-cli --help`. If it is missing, say so in the description. To install it, run `npm install -g @playwright/cli@latest`.
+- Serve the page over HTTP. For a static page, run `python3 -m http.server 8765 --bind 127.0.0.1` from the folder containing the page. The CLI rejects `file:` URLs, which can leave you with a blank screenshot.
+- Create a temporary directory with `mktemp -d` and run every CLI command from it. The CLI writes its snapshots and console logs to `.playwright-cli/` in the current directory, so they stay out of the repository.
+- Use the temporary directory's name as `<session>` in every command. A command without `-s` goes to a session named `default`, which another agent on this computer may be using. Open the page with `playwright-cli -s=<session> open http://127.0.0.1:8765`.
+- Run `playwright-cli -s=<session> snapshot` to get element references such as `e7` from the snapshot in `.playwright-cli/`. Use them in `playwright-cli -s=<session> click e7` or `playwright-cli -s=<session> fill e6 "<text>"`. The commands take refs, not CSS selectors.
+- Capture a screenshot with `playwright-cli -s=<session> screenshot --filename=<path>.png`. Give `--filename` an absolute path, because the commands run from the temporary directory.
+- Start a recording with `playwright-cli -s=<session> video-start`. Perform the interactions and save the file with `playwright-cli -s=<session> video-stop --filename=<path>.webm`. The file name goes on `video-stop`, and `video-start` takes no options.
+- To inspect a recording, extract frames with `ffmpeg -i <path>.webm -vf fps=5 <folder>/%03d.png` when ffmpeg is installed, and view them.
+- When done, run `playwright-cli -s=<session> close`, stop any server you started, and delete the temporary directory. Leave a `.playwright-cli/` directory in the repository alone, because it may hold another session's files.
 - In Codex, the default sandbox blocks the browser and `git fetch`. Switchboard runs Codex without the sandbox. In a Codex session started by hand, approve the escalation when Codex asks for it.
 
 ## Only when a screenshot needs the user's logged-in session: Claude in Chrome
@@ -28,7 +29,7 @@ Paste the command and its output into the description. That is clearer than a re
 
 - `.pr-evidence/<branch>/` in the repository's folder.
 - Exclude it from git without changing the repo: `echo '.pr-evidence/' >> "$(git rev-parse --git-path info/exclude)"`. Run it once per repository; its worktrees share the exclude list.
-- Leave only the files the description references in that folder. Delete extra recordings, frame sheets, and anything else made while checking.
+- Use filenames unique to this run for new captures. Delete only unused captures you created. Keep the final media, `pr-title.txt` and `pr-body.md` together. Leave any files from earlier runs alone.
 
 ## Attaching to the pull request
 

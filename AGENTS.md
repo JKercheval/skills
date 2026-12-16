@@ -17,8 +17,8 @@ This file is for agents working on this repo. It is not one of the global files.
 - Never edit `~/.claude/skills/synced/`. Claude Code downloads it from the user's claude.ai account and overwrites it.
 - When you change a sentence in a file under `skills/`, search `skills/` for the old sentence. If another file has it word for word, make the same change there, or tell the user why that file keeps the old wording.
 - When you add a writing rule in `global/`, or change one so that it rules out wording it allowed before, check every skill, including its reference files, and every file under `global/` against the rule in the same change, and fix each sentence that breaks it. Agents copy the wording of the files they load, so a skill that breaks a rule leads agents to break it.
-- After adding, renaming, or editing a skill or anything in `global/`, run `make validate`, fix every ERROR, and fix warnings unless there is a stated reason. Then run `make sync`.
-- When you add or rename a skill, or change its `metadata.short-description`, its `metadata.example`, or whether it is invoke-only, run `make readme`. It writes the Skills table in `README.md` from each skill's frontmatter, so don't edit the table by hand. `make validate` reports an error when the table is out of date. If the skill combines with other skills or the user's prompts in a sequence, add or update a flow under Workflows.
+- After adding, removing, renaming or editing a skill, or changing anything in `global/`, run `make validate`, fix every ERROR and resolve warnings or explain why they remain. Then run `make sync`.
+- Run `make readme` before validation when adding, removing or renaming a skill or changing `metadata.short-description`, `metadata.example` or the invocation mode. The command generates the Skills table in `README.md` from frontmatter. Validation rejects a stale table. Update Workflows by hand if a sequence of skills or prompts changes.
 - The README describes what's here and how to use it. Keep out meta commentary: why a section exists, what a skill replaced, where an idea came from, and when something was tested. That history goes in the `sources/` ledgers.
 - If you change anything in `scripts/` or `hooks/`, run `make test`.
 
@@ -29,7 +29,7 @@ This file is for agents working on this repo. It is not one of the global files.
 | `make new NAME=x` | Create `skills/x/SKILL.md` from the template |
 | `make validate` | Check every skill against the spec and the rules below, and check that the README's Skills table matches the skills |
 | `make readme` | Rewrite the Skills table in `README.md` from each skill's frontmatter |
-| `make sync` | Remove stale links, link every skill into both tools, and generate the global files. A global file that changed since the last sync is backed up and replaced, and sync prints the diff |
+| `make sync` | Refresh skill links, generate the global files and install the hooks. Sync backs up changed regular global files and prints the diff. It skips symlinked global files and hook configurations. |
 | `make status` | Show each skill's link state, plus skills in the tool folders that this repo does not manage |
 | `make check-global` | Say whether each global file exists and whether this repo wrote it, and print how any changed file differs from what sync writes |
 | `make adopt NAME=x` | Move a skill that was created directly in a tool folder into `skills/` and link it back |
@@ -49,15 +49,15 @@ Per-machine settings go in `local.mk`: extra skill folders (`EXTRA_SOURCES`) and
 | `description` | Required. 1 to 1,024 characters. No XML tags. |
 | `compatibility` | Optional. At most 500 characters. |
 
-Claude Code shows at most 1,536 characters of `description` plus `when_to_use`. The Claude API rejects names that contain "anthropic" or "claude".
+Claude Code's default limit for `description` plus `when_to_use` is 1,536 characters. The Claude API rejects names that contain "anthropic" or "claude".
 
-### The description determines whether a skill is used
+### Choose a name and description that identify the task
 
-At startup each tool loads only every skill's `name` and `description`. The agent picks a skill by matching the task against the description, so a skill whose description lacks the words in the user's request does not load for that request.
+[Codex CLI's skill guide](https://learn.chatgpt.com/docs/build-skills#skill-descriptions-in-codex-cli) describes a default listing of names and locations starting in 0.176.0. [Claude Code's skill guide](https://code.claude.com/docs/en/skills) describes a listing budget that can omit descriptions. Give automatic skills names that identify the task even when the agent receives no description.
 
 - Say what the skill does and when to use it: "Reviews Python diffs for missing type hints and imports inside functions. Use when reviewing Python code or before the user commits Python changes."
 - Write in third person. "Reviews diffs", not "I can review" or "You can use this to".
-- Put the trigger words first. Both tools shorten descriptions when many skills are installed.
+- Put trigger words early so the task stays clear if the tool shortens the description.
 - Use the words the user would actually type: file types, tool names, task names.
 - Keep skills from overlapping. If two descriptions match the same request, the agent picks unpredictably. Narrow one or merge them.
 - Name skills by activity or subject. Avoid vague names like `helper` or `utils`.
@@ -65,7 +65,7 @@ At startup each tool loads only every skill's `name` and `description`. The agen
 
 ### The two fields a person reads
 
-The `description` is written for the agent's matching. Two keys under `metadata` hold the text a person reads, and neither tool acts on them.
+The description helps the agent select a skill when the tool includes it. The repo uses two fields under `metadata` for readers.
 
 | Key | Write | Shown in |
 |---|---|---|
@@ -76,26 +76,28 @@ The `description` is written for the agent's matching. Two keys under `metadata`
 
 ### Automatic or invoke-only
 
-Every automatic skill puts its name and description into both tools' startup listings. The listings have a fixed character limit, and overlapping descriptions make the agent's choice unpredictable. So keep the automatic skills few, and write their descriptions so that no request matches two of them.
+Keep automatic skills few and give them distinct tasks. Test the nearest everyday requests as well as the requests that should load a skill. What the agent receives depends on the tool, its settings, the model and the installed skills.
 
 A trigger must be distinct from everyday requests too, not only from other skills. "Why" also starts debugging questions ("why does this test fail?"), which is why `my-why` is invoke-only.
 
 | Kind | Setting | Examples |
 |---|---|---|
-| Rules that apply to every task | Not a skill. One line each in the user's global `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`. Keep it to about five lines | "Verify against the real result, not 'it compiles'" |
+| Rules that apply to every task | Add a concise rule to `global/rules.md` or a writing rule to `global/style.md`. | "Show the exact command before a write to a shared system." |
 | A task the agent should recognize from the request | Automatic (the default) | `my-how` ("how does X work"), `my-blast-radius` ("what could this break") |
 | A fill-in template a chat app can run, with no code or shell access | Not a skill. A prompt in the user's Tiddly account. Chat apps and Switchboard's prompt picker can load a Tiddly prompt and cannot load a skill | `article-summary-takeaways`, `work-email-draft`, `tone-professional` |
 | A workflow you run by name | Invoke-only: `make new NAME=x MANUAL=1` | `my-architect`, `my-review-code`, `my-implementation-plan`, `my-switchboard-orchestrator` |
 | Library that other skills read | Invoke-only, with content in `references/` | `my-engineering-principles` |
 
-Invoke-only needs both settings: `disable-model-invocation: true` in `SKILL.md` (Claude Code) and `policy: allow_implicit_invocation: false` in `agents/openai.yaml` (Codex). Tested on 2026-09-23: with those, neither tool lists the skill, and `/name` or `$name` still invokes it. `make validate` warns when only one is set, and reports how many of the listing's characters the automatic skills use.
+Set both `disable-model-invocation: true` in `SKILL.md` for Claude Code and `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for Codex. Use `make new NAME=my-example MANUAL=1` to generate both. `make validate` warns if the settings disagree.
+
+The validator estimates the combined length of automatic names and descriptions against an 8,000-character fallback budget. This comparison cannot tell you which skills or descriptions the agent received.
 
 ### The body
 
-- The whole `SKILL.md` loads when the skill is used. Keep it under 500 lines (Anthropic recommends under about 5,000 tokens).
+- Keep `SKILL.md` under 500 lines and aim for [fewer than 5,000 tokens](https://agentskills.io/specification#progressive-disclosure). [Claude Code restores up to 5,000 tokens per skill after compaction](https://code.claude.com/docs/en/skills#skill-content-lifecycle). Put approval and recovery instructions early and tell the agent which procedures to reread before resuming.
 - Include only what the agent does not already know. Cut explanations of common concepts.
-- Don't restate sentence-level writing rules in a skill, such as which words to use or how long a sentence should be. They are in `global/style.md`, which every agent loads, and a second wording of a rule can conflict with the first. A skill says what its own kind of document needs, and says that the global rules apply.
-- Move long reference material into `references/`, scripts into `scripts/`, and templates into `assets/`. Link each file from `SKILL.md` with a relative path and say when to read it. Keep references one level deep.
+- Don't restate sentence-level writing rules in a skill, such as which words to use or how long a sentence should be. They are in `global/style.md`, which every agent loads, and a second wording of a rule can conflict with the first. A skill says what its own kind of document needs, and says that the global rules apply. `my-unslop` is the exception: its list of faults to scan for is how it applies those rules. Where the list and `global/style.md` differ, follow `global/style.md`.
+- Link each bundled file directly from `SKILL.md` by relative path and say when to read it. Put procedures in `references/`, scripts in `scripts/` and templates in `assets/`. Keep references one level deep. Validation warns about references and scripts without a direct link and rejects broken relative links. Paths in code examples don't count.
 - Prefer a script over prose for anything that must be exact or repeatable.
 - Avoid facts that change (dates, versions, "the new API"), unless the skill says when they were checked.
 - An agent reads "always", "never", "first", and "every" as having no exceptions. Use them only for an instruction that has none. "Reproduce the bug first" stops an agent from reading the code before it reproduces the bug, even when reading the code is the faster way to find the cause.
@@ -107,19 +109,21 @@ Invoke-only needs both settings: `disable-model-invocation: true` in `SKILL.md` 
 - Use plain relative links, not `${CLAUDE_SKILL_DIR}`. Codex doesn't substitute it.
 - Claude Code-only frontmatter (`disable-model-invocation`, `user-invocable`, `allowed-tools`, `context`, `model`, `paths`) is not in Codex's docs. Assume Codex ignores it.
 
-### Test a new skill
+### Test a new or revised skill
 
-After `make sync`, test the skill in fresh sessions of both tools. A skill added during a session may not appear in that session.
+Test new skills after `make sync` in fresh sessions of both tools. For changes to a workflow, repeat the relevant [skill evaluation cases](tests/skill-evaluations.md) and compare with the previous behavior.
 
 1. **It loads when it should.** From a directory where the request makes sense, send a request that doesn't name the skill: `claude -p "<request>" --output-format stream-json --verbose` and `codex exec "<request>"`. Confirm it loaded from the tool calls, not from what the agent says it did: a `Skill` call naming it in Claude Code's log, or a read of its `SKILL.md` in Codex's output. Invoke an invoke-only skill by name instead (`/name` or `$name`).
-2. **It doesn't load when it shouldn't.** For an automatic skill, also send the most similar everyday request that it should not load for, and confirm it doesn't load. For `my-why`, that would be a debugging question.
+2. **It skips unrelated requests.** For an automatic skill, try a similar everyday request. For example, `my-unslop` should edit prose on request and leave the prose alone when asked for an opinion about the proposal it describes.
 3. **It does what it says.** Check the output against the skill's steps. Use a throwaway project for skills that edit code.
 
 ## Global instructions
 
 `make sync` writes the same text into `~/.claude/CLAUDE.md` (Claude Code), `~/.codex/AGENTS.md` (Codex), and `~/.gemini/config/AGENTS.md` (Antigravity): `global/rules.md`, then `global/style.md` if it exists. Each tool loads its file in every session. Sync writes Antigravity's file only if `~/.gemini/config/` exists, so a machine without Antigravity gets no file for it. Checked on 2026-12-04 with Antigravity CLI 1.5.24: an agent started through Switchboard had the whole file in its context.
 
-Each file then ends with a generated section, "Invoke-only skills". It tells the agent to read an invoke-only skill's `SKILL.md` when the user asks for the skill by name, and to answer from the list when the user asks which skills exist or which would fit a task. It lists every invoke-only skill in that tool's folder with its `short-description`. The section gives no instruction to suggest a skill unasked: an agent that a workflow or another agent started would ask its question where its answer was expected. The list includes skills another repo linked into the folder, and uses the first sentence of the description for a skill that has no `short-description`. Antigravity's file ends with Codex's list, because Antigravity reads skills from Codex's folder. The instruction's wording is in `manual_skills_section` in `scripts/skills.py`.
+The generated "Invoke-only skills" section tells the agent to read a named skill when the user asks for it. When the user asks which skills exist or fit a task, include the available automatic skills as well as this list. The section does not request unsolicited suggestions.
+
+`manual_skills_section` in `scripts/skills.py` lists invoke-only skills in each tool's folder, including links installed from other repos. It uses `metadata.short-description` or the first sentence of `description` when the field is missing. Antigravity uses Codex's list.
 
 - `rules.md` holds working rules for every task. `style.md` holds how to communicate. Both are plain Markdown with no frontmatter.
 - Keep the combined text short. Claude Code's docs target under 200 lines per `CLAUDE.md` and say longer files reduce adherence. Codex reads at most 32 KiB by default. Antigravity reads at most 24,000 bytes of a rule file. `make validate` warns past any of these limits.
@@ -127,7 +131,7 @@ Each file then ends with a generated section, "Invoke-only skills". It tells the
 
 ## Keeping these rules current
 
-Last checked against the docs on 2026-09-23. To re-check, fetch these pages (the `.md` URLs return raw markdown), compare them with this file and with the constants at the top of `scripts/skills.py`, and update both along with the date above.
+Skill discovery and compaction were checked on 2026-12-16. The broader documentation check was on 2026-09-23. To repeat it, compare the linked guides above and the pages below with this file and the constants in `scripts/skills.py`. Update both and record what you checked.
 
 - Agent Skills spec: https://agentskills.io/specification.md
 - Claude Code skills: https://code.claude.com/docs/en/skills.md

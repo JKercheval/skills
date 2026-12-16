@@ -1,15 +1,15 @@
 ---
 name: my-review-pre-pr
-description: Reviews a whole branch before a pull request, looking only at what emerges from the change as a whole (consistency across files, integration between new pieces, leftovers, drifted names and docs, completeness against the plan), after per-change review is done. Use when the user invokes /my-review-pre-pr or $my-review-pre-pr.
+description: Reviews a branch before a pull request for consistency, integration, leftovers, compatibility breaks and gaps against the plan. Use when the user invokes /my-review-pre-pr or $my-review-pre-pr.
 metadata:
-  short-description: "The last review before a pull request: what only the whole branch shows, such as leftovers, drifted names, and gaps against the plan."
+  short-description: "Reviewing a whole branch before a pull request for integration problems, compatibility breaks, leftovers and missing plan commitments."
   example: "/my-review-pre-pr plans/2026-11-03-done-column.md"
 disable-model-invocation: true
 ---
 
 # Pre-PR review
 
-This is the final review before a pull request. The per-change review has already happened, usually with the [my-review-code](../my-review-code/SKILL.md) skill: issue by issue, judging each change on its own merits. This pass treats the entire change as one unit, which that review structurally can't do. The question isn't "is each piece well designed?", which has been answered. It's "do the pieces fit together, does the change clear the quality bar this codebase holds as a whole, and is anything left in the tree that shouldn't ship?"
+Check how the changes fit together before a pull request. Leave routine feedback about individual components to [the code review](../my-review-code/SKILL.md).
 
 ## What to review
 
@@ -21,19 +21,15 @@ After the skill name, the user may give the path of the plan the branch was buil
 
 ## Division of labor
 
-The per-change review owns whether any individual change is sound: a component's own test coverage, whether a specific handler masks a problem instead of solving it, whether an abstraction is right. Don't re-examine those here. That work is done, and repeating it produces duplicate findings. This review owns only what emerges from the change as a whole and is invisible piece by piece: consistency across files, integration between new components, leftovers across the diff, names and docs that drifted during implementation, and overall completeness. Where a concern has both a per-piece slice and a whole-change slice, only the whole-change slice is yours.
+Check consistency across files, integration, leftovers, names and documentation, compatibility and completeness. Report every compatibility break and missing plan commitment even if it involves only one file.
 
 ## Rules
 
 - **Don't change anything.** Don't modify code, create or edit files, commit, or open pull requests unless the user asks.
-- **Don't run the test suite, linters, or type checkers,** not even to confirm a finding. They ran before the review reached you, and on a real project they're slow. To confirm a finding, run only what demonstrates that one finding: a single test, a failing input, a one-off command, or a short script.
-- **Confirm every finding before you report it.** Read the actual code and cite the file and line. For a suspected bug, show it where you can: a failing input, a one-off command, a single test, or a short script. If you can't confirm a finding, still report it, labeled unconfirmed, with what would confirm it. Never drop a finding because you couldn't confirm it.
+- Limit execution to targeted reproductions, such as a failing input, a single test, a one-off command, or a short script. Don't run the test suite, linters, or type checkers. Cite a prior check only if you can identify its source, the revision it covered and what it showed. Otherwise mark it unverified.
+- Try to verify each finding against the code. Cite the file and line, trace the consequence and reproduce suspected bugs where possible. Keep findings you can't verify, label them unconfirmed and say what would settle them.
 
-## Meet the quality bar, without over-engineering
-
-Every change is a chance to meet a quality standard, not just to avoid lowering one. The job is to confirm the change is the best version of itself (decisions, tests, naming, documentation, and patterns all clear the bar) before it enters the permanent record.
-
-This is not a license to over-engineer. Meeting the bar means quality appropriate to what the code is, not maximal quality for its own sake. If something already clears the bar, leave it alone. Suggesting changes without clear benefit is itself a failure to meet the bar.
+Recommend a change when you can explain how it improves this codebase. Match the depth of the review to the risk.
 
 ## Before you start
 
@@ -59,7 +55,7 @@ For every finding, state its consequence in system or user terms (what breaks, d
 
 ### Integration across the change
 
-The per-change review tested each component's own behavior. What it couldn't see is how the new pieces behave together.
+Check how components behave together, even if each has its own tests.
 
 - Are the integration points between new components exercised: not each component alone, but the seams where they meet?
 - Do the pieces share assumptions that hold only if all of them landed together (ordering, shared state, contract expectations)? Is anything relying on that fragile across the seam?
@@ -97,7 +93,7 @@ Whether a particular handler masks a problem belongs to the per-change review. W
 
 ## What to skip
 
-- Anything the per-change review owns: a single component's own test adequacy, a specific handler's masking, an individual abstraction's design. If a finding would be the same with the change reduced to one file, it isn't this review's job.
+- Leave local design and test coverage to the per-change review, except where they reveal a compatibility break or an unmet plan commitment.
 - Stylistic preferences without clear benefit.
 - Speculative concerns about hypothetical future needs.
 - Suggestions that don't actually raise the quality of this change.

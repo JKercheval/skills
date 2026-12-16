@@ -27,11 +27,15 @@ git show <hash>
 # The PR number is usually in the commit message, as (#1234)
 git log -1 --format=%B <hash>
 
-# The description, review comments, and linked issues
+# Read the description, general conversation, review summaries and linked issues.
 gh pr view <number> --json title,body,author,createdAt,mergedAt,labels,closingIssuesReferences,comments,reviews,files
 ```
 
-The review comments are often where the real reasoning is: alternatives debated, concerns raised, a reviewer asking "why not X?".
+The command above omits inline comments. When a discussion on a line could explain the decision, read [the pull request's review comments](https://docs.github.com/en/rest/pulls/comments#list-review-comments-on-a-pull-request) as well. Follow replies to the original comment. If the comments are unavailable, name that gap.
+
+```bash
+gh api --paginate 'repos/{owner}/{repo}/pulls/<number>/comments'
+```
 
 ## Look nearby
 

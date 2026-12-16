@@ -162,6 +162,26 @@ def test_command_exits_zero_and_prints_nothing_when_the_script_is_missing(tmp_pa
     assert result.stdout == ""
 
 
+@pytest.mark.parametrize("install", [False, True])
+@pytest.mark.parametrize("dangling", [False, True])
+def test_hook_changes_leave_symlinks_alone(tmp_path: Path, install: bool, dangling: bool) -> None:
+    target = tmp_path / "dotfiles.json"
+    original = {} if install else hc.with_managed({}, SCRIPT)
+    if not dangling:
+        write_json(target, original)
+    link = tmp_path / "hooks.json"
+    link.symlink_to(target.name)
+    hook = hc.HookFile("codex", link)
+
+    outcome = hc.update_file(hook, install, dry_run=False, script=SCRIPT)
+
+    assert "SKIPPED" in outcome and str(link) in outcome and target.name in outcome
+    assert link.is_symlink() and link.readlink() == Path(target.name)
+    assert target.exists() != dangling
+    if not dangling:
+        assert json.loads(target.read_text()) == original
+
+
 def test_command_prints_the_time_when_the_script_exists() -> None:
     result = subprocess.run(["sh", "-c", hc.handler("time")["command"]], capture_output=True, text=True, check=False)
 

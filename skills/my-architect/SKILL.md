@@ -61,7 +61,7 @@ Don't write the sketch into the codebase yet. Stop here for the user to review. 
 
 Write the chosen stubs into the codebase, then replace the "not implemented" bodies with real code. The sketch is the contract.
 
-A deviation from the sketch is a signal to surface, not friction to absorb. If a function needs a parameter the sketch didn't have, ask whether the sketch was wrong, a requirement was missed, or the implementation is overreaching.
+If the implementation needs a different signature, identify the missing requirement or explain why the sketch needs to change. Check whether the implementation goes beyond the agreed scope.
 
 **Scrap the design when implementation keeps fighting it.** The signal is a pattern, not a single instance:
 

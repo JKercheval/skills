@@ -1,8 +1,8 @@
 ---
 name: my-review-code
-description: Reviews a code change in one pass for design flaws, architectural problems, code smells, and bugs, confirming each finding against the code before reporting it. Reviews uncommitted changes by default, then the branch. Use when the user invokes /my-review-code or $my-review-code.
+description: Reviews a code change for design flaws, code smells and bugs. Checks findings against the code and labels uncertainty. Reviews uncommitted changes by default, then the branch. Use when the user invokes /my-review-code or $my-review-code.
 metadata:
-  short-description: "One review pass over a code change for design flaws, code smells, and bugs, each finding confirmed against the code. Reviews uncommitted changes by default, else the branch."
+  short-description: "Reviewing a code change for design flaws, code smells and bugs. Distinguishes confirmed findings from suspected ones."
   example: "/my-review-code"
 disable-model-invocation: true
 ---
@@ -22,8 +22,8 @@ If the user said what to review, after the skill name or in the conversation, re
 ## Rules
 
 - **Don't change anything.** Don't modify code, create or edit files, commit, or open pull requests unless the user asks.
-- **Don't run the test suite, linters, or type checkers,** not even to confirm a finding. They ran before the review reached you, and on a real project they're slow. To confirm a finding, run only what demonstrates that one finding: a single test, a failing input, a one-off command, or a short script.
-- **Confirm every finding before you report it.** Read the actual code path and cite the file and line. For a suspected bug, show it where you can: run a failing input, a one-off command, a single test, or a short script that proves the behavior. A design finding is confirmed by pointing at the code that shows the problem. If you can't confirm a finding, still report it, labeled unconfirmed, with what would confirm it. Never drop a finding because you couldn't confirm it.
+- Limit execution to targeted reproductions, such as a failing input, a single test, a one-off command, or a short script. Don't run the test suite, linters, or type checkers. Cite a prior check only if you can identify its source, the revision it covered and what it showed. Otherwise mark it unverified.
+- Try to verify each finding against the code. Cite the file and line, trace the consequence and reproduce suspected bugs where possible. Keep findings you can't verify, label them unconfirmed and say what would settle them.
 
 ## Review lenses
 

@@ -16,7 +16,7 @@ Every claim in the answer gets one of these grades. The grade decides where the 
 - A design doc: "we chose A over B because we need persistence across restarts".
 - A chat message from the author explaining the change.
 
-Wording: plain and confident, with the citation. "This exists because X (PR #123)."
+Cite the source that states the reason. For example, using an illustrative pull request, "The client caps batches at 100 because the upstream API rejects larger batches, according to [Limit upload batches to 100 records](https://example.com/pull/upload-batches)."
 
 **2. Supported.** Several pieces of indirect evidence agree. No single source states it, but together they make it likely.
 
@@ -29,7 +29,7 @@ Wording: confident but visibly derived. "The evidence points strongly to X: [the
 
 - The PR doesn't say why, but the error was happening in production at the time and the fix merged the same day, so it was likely a hotfix.
 
-Wording: hedged, with the chain of reasoning. "Given A and B, C seems likely because D."
+Explain which evidence supports the inference and mark the conclusion as uncertain. For example, "The timing suggests a hotfix. The author did not say whether the incident prompted the change."
 
 **4. Speculative.** Plausible, but the evidence is thin and other explanations fit as well.
 
@@ -43,7 +43,7 @@ Wording: say exactly what was searched. Not "we couldn't find out", but "we sear
 
 ## Wording
 
-**Words that claim certainty** need a citation right next to them: "because", "the reason is", "was designed to", "fixes", "the team decided".
+Cite the source when attributing a decision to an author or team. If the source establishes only the facts behind an inference, cite those facts and identify the interpretation as yours.
 
 **Hedging words** belong to inferences: "appears to", "likely", "suggests", "is consistent with", "one reading is", "may have been".
 
@@ -68,7 +68,7 @@ An honest "we don't know" tells the reader the answer isn't in the obvious place
 ## Check before answering
 
 1. Does every Direct or Supported claim have a citation? If not, add one or move the claim to Inferred.
-2. Does each claim's wording match its grade? A Direct claim may say "because". An Inferred claim may not.
+2. Does the confidence of each claim match its evidence? When you infer a reason, distinguish your interpretation from what the author actually wrote.
 3. Did you cite the code as evidence for its own intent? Remove it.
 4. Did you surface contradictions, or quietly pick one side?
 5. If the question contained a guess, did you check it rather than confirm it?

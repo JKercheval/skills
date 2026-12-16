@@ -45,18 +45,16 @@ Read the investigators' findings yourself, merge duplicates, and keep contradict
 
 ## 4. Answer
 
-**For a narrow question,** the first sentence is the answer with its grade and source: "[Direct] It's capped at 100 because the upstream API rejects larger values (PR #412, description)." Then the supporting evidence, anything inferred (hedged, with the reasoning), and briefly what couldn't be found.
+Lead with the best-supported explanation, its confidence grade and its source. For example, with an illustrative pull request, "[Direct] The client caps batches at 100 because the upstream API rejects larger batches, according to [Limit upload batches to 100 records](https://example.com/pull/upload-batches)."
 
-**For a broad investigation,** use these sections:
+For a narrow question, add the supporting evidence, any inference and what you couldn't establish. For a broad investigation, include the following where relevant.
 
-- **The question,** restated in a sentence or two.
-- **The code:** paths, line ranges, key symbols.
+- **Scope.** Identify the decision, code paths, line ranges and symbols.
 - **What we found:** Direct and Supported claims, each with its citation.
 - **What we can reasonably infer:** hedged claims, each with its chain of reasoning.
 - **Competing hypotheses,** when the evidence fits more than one story: each with the evidence for and against.
 - **What we don't know:** the specific questions left open, the searches that found nothing, and the people who would likely know.
 - **Sources consulted:** one line per category, including the ones not searched and why.
-- **Confidence summary:** one or two sentences.
 
 **If the question comes before a change,** end with what the history implies for it:
 

@@ -28,7 +28,7 @@ For each security finding, trace the input path through the code and show it.
 Can you tell from reading it that this code works?
 
 - Are there tests? Do they test behavior or implementation details?
-- Would a test still pass if the code under test returned nothing? Then it checks nothing.
+- What incorrect behavior would each test catch? Check the observable result, including effects such as which files a command writes.
 - If this is a bug fix, is there a test for the bug?
 - If this touches an integration boundary, is the full path tested?
 - Does the code check the real thing, or a proxy? Checking liveness through a file's modification time or a cached value instead of the actual state is a verification gap.

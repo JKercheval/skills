@@ -25,7 +25,7 @@ check-global:  ## Before a sync: show how existing CLAUDE.md and AGENTS.md files
 link:  ## Link every skill into both tools (add DRY_RUN=1 to preview)
 	@$(SKILLS) link $(if $(DRY_RUN),--dry-run)
 
-sync:  ## Link every skill and generate the global files (run after git pull or editing global/)
+sync:  ## Refresh skill links, global files and hooks after pulling or editing skills or global rules
 	@$(SKILLS) sync $(if $(DRY_RUN),--dry-run)
 
 unlink:  ## Remove every link this repo created (real directories are never touched)

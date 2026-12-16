@@ -13,7 +13,8 @@ make check-global   # shows how any existing CLAUDE.md or AGENTS.md differs from
 make sync           # links the skills, writes the global files, installs the hooks
 ```
 
-- If `make check-global` printed a file, move anything worth keeping into `global/rules.md` before you sync. `make sync` backs the file up and replaces it.
+- If `make check-global` shows edits to a regular file, move any rules worth keeping into `global/rules.md` before syncing. Sync backs up the file and replaces it.
+- If a global file or hook configuration is a symlink, sync reports both paths and skips it. Decide where to keep the contents before replacing the link. If a skill name conflicts with an existing directory or unmanaged link, reconcile the two copies and rerun sync. A collision stops global file and hook generation.
 - In Codex, open `/hooks` once and approve the two hooks.
 
 ## What `make sync` sets up
@@ -34,9 +35,9 @@ In Claude Code and Codex, the hooks add two things the global text can't:
 
 ## Skills
 
-**Automatic** skills load on their own when a request matches; you can also invoke them by name. **Manual** skills run only when you invoke them: `/name` in Claude Code, `$name` in Codex.
+The agent can choose an **automatic** skill for a matching request. You can also invoke it by name. Start a **manual** workflow by name with `/name` in Claude Code or `$name` in Codex.
 
-An agent can't load a manual skill itself, and the tools don't show it the manual skills. So each tool's global file ends with a list of them, one line per skill from the "Use it when" column below. The agent doesn't suggest a manual skill unasked. Ask "what skills do I have?" or "which skills fit this?" to get an answer from the list. The `my-switchboard-orchestrator` skill does suggest one: when you ask the orchestrator for a task that matches a manual skill's intent, it names the skill and asks whether an agent should use it.
+Each global file lists manual skills with their descriptions from the table. Ask "what skills do I have?" or "which skills fit this?" for both manual and available automatic skills. An active skill can read another skill's linked files. For example, `my-teach` uses `my-why` to check the reasons behind a design. The Switchboard orchestrator can also suggest a manual skill for a new task.
 
 The table is generated. To change a row, edit `metadata.short-description` or `metadata.example` in the skill's `SKILL.md` and run `make readme`.
 
@@ -47,7 +48,7 @@ The table is generated. To change a row, edit `metadata.short-description` or `m
 | `my-how` | Automatic | Understanding how code works before changing it, or deciding where new code should live. | "How does `make sync` decide whether to overwrite `CLAUDE.md`?" |
 | `my-pr-description` | Automatic | Writing a PR title and description: why the change exists, what it does, and how it was tested. | "Write a PR description for this branch." |
 | `my-tdd` | Automatic | Fixing a bug that has a cheap test path, or any change where a failing test should come first. | "Bug: `slugify('Hello, World!')` returns `hello,-world!`. Fix it." |
-| `my-technical-writing` | Automatic | Writing a document a reader sees cold: a README, docs, a design doc, a plan, a ticket, or a commit message. | "Write a README section on how to run the tests." |
+| `my-technical-writing` | Automatic | Writing for readers who did not see the conversation, including documentation, plans, design docs, tickets, reviews and commit messages. | "Write a README section on how to run the tests." |
 | `my-unslop` | Automatic | Cleaning up or reviewing existing text against the writing rules, or redoing the agent's last reply when it broke them. | "Clean up this paragraph: ..." |
 | `my-alignment-doc` | Manual | Agreeing on the problem and the solution before a plan's milestones are written. Writes a short, exact proposal as the opening of the plan's file, or as its own file. | `/my-alignment-doc plans/2026-11-03-archive-build-logs.md` |
 | `my-architect` | Manual | The design of new code is still open: a module, API, or data model with several workable shapes. Proposes two or three designs as real types and signatures, recommends one, and stops. | `/my-architect a cache for the pricing API` |
@@ -63,10 +64,10 @@ The table is generated. To change a row, edit `metadata.short-description` or `m
 | `my-reflect` | Manual | A session went wrong or taught something worth keeping. Proposes edits to a skill, the global rules, or the project's `AGENTS.md`, and applies the approved ones. | `/my-reflect` |
 | `my-review-adversarial` | Manual | Reviewing a PR or a large or risky change. Three reviewers each look for a different kind of problem, and the findings are filtered before they are reported. | `/my-review-adversarial review PR 123` |
 | `my-review-ai-feedback` | Manual | Deciding what to do about reviews written by AI agents. Checks each finding against the code or plan, and says whose decision each one is. | `/my-review-ai-feedback reviews.md` |
-| `my-review-code` | Manual | One review pass over a code change for design flaws, code smells, and bugs, each finding confirmed against the code. Reviews uncommitted changes by default, else the branch. | `/my-review-code` |
+| `my-review-code` | Manual | Reviewing a code change for design flaws, code smells and bugs. Distinguishes confirmed findings from suspected ones. | `/my-review-code` |
 | `my-review-cross-check` | Manual | Checking another reviewer's findings on a change this agent also reviewed. Confirms or refutes each one against the code. | `/my-review-cross-check` |
 | `my-review-followup` | Manual | Handing a plan or change to another agent for a follow-up review. Drafts the brief: what to read, what is decided, what changed, and where to focus. | `/my-review-followup` |
-| `my-review-pre-pr` | Manual | The last review before a pull request: what only the whole branch shows, such as leftovers, drifted names, and gaps against the plan. | `/my-review-pre-pr plans/2026-11-03-done-column.md` |
+| `my-review-pre-pr` | Manual | Reviewing a whole branch before a pull request for integration problems, compatibility breaks, leftovers and missing plan commitments. | `/my-review-pre-pr plans/2026-11-03-done-column.md` |
 | `my-switchboard-orchestrator` | Manual | Directing Switchboard's coding agents from one session: briefs, review rounds, and reports, without writing code. Takes `plan`, `analysis`, or `data science` after its name. | `/my-switchboard-orchestrator plan` |
 | `my-teach` | Manual | Understanding a change, subsystem, or concept, not just getting a summary of it. Builds the explanation and its diagrams up one piece at a time. | `/my-teach the retry worker` |
 | `my-why` | Manual | Finding the reason code is the way it is, from git history, PRs, tickets, and docs. Not for debugging a failure. | `/my-why is the retry limit 3 in the upload client?` |
@@ -80,10 +81,10 @@ Two ways of working use the same skills: you directing one agent in Claude Code 
 |---|---|---|
 | Agree the approach | Discuss it. `/my-architect` when the shape is still open | Plan mode: agents investigate. The orchestrator settles what the evidence settles and brings you every choice of scope, direction, or tradeoff |
 | Agree what will be built | `/my-alignment-doc`. It writes a short proposal as the opening of the plan's file and stops for your agreement | A writer agent gets `/my-alignment-doc`. The orchestrator brings you the document with its open questions, and no plan is written until you agree |
-| Agree how it will be built | Only when the parts of the project have to agree with each other: `/my-design-doc`. It writes the design as its own file and stops for your agreement | A writer agent gets `/my-design-doc`. Reviewer agents check the document against the code, and the orchestrator then brings it to you with its open questions |
-| Write the plan | `/my-implementation-plan`, which adds the milestones below the agreed alignment doc and links to the design doc when there is one, or `/my-project-plan` when the work is not all code | The writer agent gets `/my-implementation-plan` with the decisions and their reasons |
-| Read the plan | You, before any agent reviews it | You, before any review round |
-| Review the plan | `/my-implementation-plan-review` (`/my-project-plan-review` for a project plan), ideally in the other tool, then `/my-review-ai-feedback` to decide | Reviewer agents get `/my-implementation-plan-review` or `/my-project-plan-review`. Disputes come to you, and you approve the plan |
+| Agree how it will be built | Use `/my-design-doc` for shared contracts, stored data that several parts must agree on or decisions that would be hard to reverse. Review the file before proceeding. | An agent drafts the design. Reviewers check it against the code before you review the file and its open questions. |
+| Write the plan | `/my-implementation-plan` adds milestones below the agreed proposal and links to any design doc. Use `/my-project-plan` for projects beyond one codebase. | The writer gets the matching skill, agreed documents, decisions and reasons. |
+| Read the plan | You read it before any agent reviews it. | The orchestrator reads it on your behalf and runs the review. |
+| Review the plan | Run `/my-implementation-plan-review` or `/my-project-plan-review`, ideally in the other tool, then `/my-review-ai-feedback`. | Reviewers check the plan against the agreed documents. You approve the summary and decide the questions the orchestrator brings to you. |
 | Build | `/my-implementation-plan-execute`, which stops after each milestone. `/my-figure-it-out` for a task with no plan | Execute mode: the implementer builds one milestone and leaves it uncommitted |
 | Review the change | `/my-review-code`. `/my-review-adversarial` for a large or risky change. "What could this break?" for impact outside the diff | Switchboard's review workflows, with its builtin `code-review` and `analyze-ai-reviews` prompts. `/my-review-ai-feedback` when a round runs without a workflow |
 | Decide what to act on | `/my-review-ai-feedback` | The orchestrator settles technical findings and brings you the rest |
@@ -97,7 +98,7 @@ Two ways of working use the same skills: you directing one agent in Claude Code 
 2. Run `/my-architect` if the shape is still open. It proposes two or three designs as real types and signatures, recommends one, and stops.
 3. Review and adjust the sketch in conversation until you agree.
 4. Run `/my-alignment-doc`. It writes a short proposal that says what the problem is, what the solution is, and what the solution does in the hard cases, and it stops for your agreement.
-5. If the parts of the project have to agree on a contract or on stored data, run `/my-design-doc`. It writes how the solution will be built, at the level of its parts, and stops for your agreement.
+5. Run `/my-design-doc` if components share a contract or stored data, or a design choice would be hard to reverse. It describes the components and their responsibilities, then stops for your agreement.
 6. Write the plan with `/my-implementation-plan`. It adds the milestones below the agreed alignment doc. The agreed sketch is part of the discussion, so the plan builds on it. Its first milestone is usually filling in the stubs.
 7. Review it with `/my-implementation-plan-review`, ideally in the other tool, and decide what to change with `/my-review-ai-feedback`. Then build it with `/my-implementation-plan-execute`, which stops after each milestone for your review.
 
@@ -105,7 +106,7 @@ If the approach is already clear from the discussion, skip step 2.
 
 **A medium task without a plan.** `/my-figure-it-out`. It stops to show you its framing first only if the run will take hours.
 
-**Fixing a bug.** Describe the bug. `my-tdd` loads on its own when there's a cheap test path: it writes a failing test, fixes the bug, and shows the test passing. If the fix touches something shared, ask "what could this break?" before merging, which loads `my-blast-radius`.
+**Fixing a bug.** Describe the failure. When there is a practical test, `my-tdd` reproduces the bug, fixes it and shows the test passing. For a change to shared code, ask "What could this break?" or name `my-blast-radius` to check the impact before merging.
 
 **Reviewing a change.** `/my-review-adversarial` for a large or risky change, where three reviewers each look for a different kind of problem. Ask "what could this break?" for the narrower question of impact outside the diff. For a one-pass review, the last pass before a PR, or deciding what to act on from the reviews, use `/my-review-code`, `/my-review-pre-pr`, and then `/my-review-ai-feedback`.
 
@@ -113,7 +114,7 @@ If the approach is already clear from the discussion, skip step 2.
 
 **Working in unfamiliar code.** Ask how it works first. `my-how` answers a narrow question directly, and spreads a question about a whole subsystem across parallel explorers. Before changing something whose shape looks odd, run `/my-why` on it: it ends with what the history says to preserve, change, and avoid.
 
-**Writing.** The writing rules in `global/style.md` load in every session and cover replies and documents alike. Asking for a PR description loads `my-pr-description`. Asking for a README, plan, or commit message loads `my-technical-writing`, which adds what only documents need. Asking to clean up existing text loads `my-unslop`. When a reply or a document is hard to follow, invoke `my-unslop` with no text. To understand a change or subsystem rather than just get a summary, `/my-teach`.
+**Writing.** The global writing rules cover replies and documents. Use `my-pr-description` for a pull request, `my-technical-writing` for documentation, plans and commit messages, and `my-unslop` to review or revise existing text. Invoke `my-unslop` with no arguments to rewrite the last reply. Use `/my-teach` for an explanation of a change or subsystem.
 
 **Checking a change in the running app, not just the tests.** In Claude Code, `/verify` after the change. For a project with a multi-step setup, run `/run-skill-generator` in it once first. See [Built into Claude Code](#built-into-claude-code).
 
@@ -153,7 +154,7 @@ make sync
 
 The folder can have any name and location, for example `~/repos/skills-personal` where `skills` is taken. `make sync` links to wherever the repo is.
 
-If the machine already has a `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, or `~/.gemini/config/AGENTS.md` that sync didn't write, `make sync` saves a timestamped backup (for example `CLAUDE.md.bak-20260924-094233`) and replaces it. Run `make check-global` first to see the file, and move anything worth keeping into `global/rules.md`.
+Run `make check-global` before the first sync to inspect differences in existing global files. Sync backs up regular files it didn't generate and leaves existing symlinks at those paths untouched.
 
 Codex runs a new or changed hook only after you approve it. After the first `make sync`, and after any change to the hook commands, run `codex` and open `/hooks` to approve them. Claude Code runs them right away.
 
@@ -167,20 +168,15 @@ When the orchestrator posts a pull request review for you, it signs the review w
 |---|---|
 | Update this computer with changes pushed from another one (runs `git pull`, then `make sync`) | `make pull` |
 | Create a skill | `make new NAME=my-skill` (add `MANUAL=1` for invoke-only), fill in `SKILL.md`, then `make readme validate sync` |
-| Change a skill's row in the Skills table, or its line in the list of manual skills | Edit `metadata.short-description` or `metadata.example` in its `SKILL.md`, then `make readme sync` |
+| Change a skill's row, name or invocation mode | Edit the source under `skills/`, then run `make readme validate sync`. |
 | Move a skill created in `~/.claude/skills` into the repo | `make adopt NAME=my-skill` |
-| Change global rules or style | Edit `global/rules.md` or `global/style.md`, then `make sync` |
+| Change a skill's instructions or the global rules or style | Edit the source in `skills/` or `global/`, then run `make validate sync`. |
 | Change another repo's rules that `GLOBAL_EXTRA` includes, such as the work rules | Edit that repo's rules file, then `make sync` here |
 | Check what's linked and generated | `make status` |
 | See how existing global files differ from what sync writes | `make check-global` |
 | List all commands | `make` |
 
-What needs `make sync`:
-
-- **Editing an existing skill: no.** The tool folders are symlinks into this repo, so edits apply right away.
-- **Editing a manual skill's `short-description`, or changing whether a skill is manual: yes.** The global files hold a copy of the list of manual skills.
-- **Adding, renaming, or deleting a skill: yes.** A symlink has to be created or removed.
-- **Editing anything in `global/`: yes.** Those files are copies, so a change takes effect only after `make sync` rewrites them, and only in sessions started after that.
+Follow the [contribution rules](AGENTS.md#rules) after every edit. Skill links expose changes on disk immediately, but the generated tables and global files contain copies. Run `make readme` for changes to the skill list or table fields, and update the workflow examples separately. Run `make test` for scripts or hooks. Validate and sync every skill or global change.
 
 ## Why skills are symlinks but global files are copies
 
@@ -189,7 +185,7 @@ Symlinks are simpler, and skills work fine as symlinks in both tools. The global
 - Claude Code skips a symlinked `~/.claude/CLAUDE.md` in Cowork sessions. Its memory docs say so.
 - Codex has no way to import one file into another, so its only global file, `~/.codex/AGENTS.md`, has to hold the rules and the style together. `make sync` assembles it, and writes the same text to `~/.claude/CLAUDE.md` and to Antigravity's `~/.gemini/config/AGENTS.md`.
 
-Each generated file starts with an HTML comment naming its source and a hash of its contents. Claude Code strips that comment before it sends the file to the model. The hash lets `make sync` tell a file it wrote and nobody touched from one that changed since: a hand edit, or a line added by Claude Code's memory commands. Sync always writes the file. When it had changed, sync saves a timestamped backup first, prints the diff (lines starting with `-` are gone from the file), and asks whether to delete the backup. Run without a terminal, as when an agent runs it, sync keeps the backup and prints a note telling the agent to report the diff and backup to you.
+Each generated file starts with a comment naming its source and a hash of its contents. If a regular file differs from the last generated copy, sync makes a timestamped backup, replaces the file and prints the diff. At a terminal you can choose whether to keep the backup. Without a terminal, sync keeps it and asks the agent to report the backup and diff.
 
 ## Why the style isn't a Claude Code output style
 

@@ -12,7 +12,7 @@ You are read-only. Read the transcript and any file it references, and use conne
 
 ## Inputs
 
-- **Condensed transcript:** `{TRANSCRIPT_PATH}`. It holds every user and assistant message, and one line per tool call (`TOOL: <name>: <file path or command>`). Tool output is left out.
+- **Transcript or digest.** Read `{TRANSCRIPT_PATH}`. The script abbreviates tool calls and omits their output. A digest may omit calls entirely.
 - **The user's skills repo:** `{REPO_PATH}`. Its `skills/` folder holds the user's skills, `global/rules.md` their rules for every session, and `AGENTS.md` its conventions.
 
 ## Your lens
@@ -21,8 +21,8 @@ You are read-only. Read the transcript and any file it references, and use conne
 
 ## Where a lesson can go
 
-- An existing skill that the session used. A `TOOL: Skill: <name>` line, or a read of a `SKILL.md`, shows it was used. Name the file and section.
-- `tune description: <skill>`, when a skill existed but didn't trigger when it would have helped.
+- For a skill the session used, name the file and section. Look for a `Skill` invocation or a command that reads `SKILL.md`. A path mentioned in a command alone cannot establish that the agent followed the skill.
+- For a missed skill, check its name, invocation mode and what the agent could read in the listing. Distinguish a missing description from misleading wording. Report missing evidence if the transcript is inconclusive.
 - `global rules`, for a rule that should apply in every session in every project.
 - `style`, for how the agent should communicate with the user.
 - `project AGENTS.md`, for a lesson specific to the codebase the session worked in.

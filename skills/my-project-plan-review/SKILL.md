@@ -22,7 +22,7 @@ Plans here are usually written with the [my-project-plan](../my-project-plan/SKI
 ## Confirm findings
 
 - Check the plan's claims against whatever you can reach: files and systems it names, the documentation of tools it relies on, and the web where that's the only source. A plan's statement that a tool can do something is a claim. Confirm it or say you couldn't.
-- Label every finding confirmed or unconfirmed. If you can't confirm one, still report it, with what would confirm it. Never drop a finding because you couldn't confirm it.
+- Label each finding confirmed or unconfirmed. For an unconfirmed finding, say what would settle it.
 
 ## Review lenses
 

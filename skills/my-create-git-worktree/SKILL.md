@@ -17,20 +17,23 @@ Create a git worktree for a new branch. After the skill name, the user gives the
 
 ## Steps
 
-1. **Fetch first, so the base is current:**
+1. **Check the requested base against the remote.** Fetch the current branches, then check whether the remote advertises the exact branch.
 
-   ```
+   ```bash
    git fetch origin
+   git ls-remote --exit-code --heads origin "refs/heads/<base>"
    ```
 
-2. **Resolve the base ref.** Avoid stale local branches.
-   - Prefer the remote's latest: `origin/<base>`.
-   - If there's no remote branch (a local-only branch), fall back to the local branch `<base>`. In that case, make sure the latest work on it is committed, because the worktree starts from the branch's tip.
+   Stop if fetching fails. A failed connection or missing permission does not establish that a branch is local.
+
+2. **Resolve the base ref.** If the lookup succeeds, verify that `refs/remotes/origin/<base>` resolves to the commit the remote reported. If necessary, fetch the exact branch and verify it again. Stop if you cannot confirm the commit.
+   - Exit status 2 from `git ls-remote` means there is no matching remote branch. Use `refs/heads/<base>` only if the branch is known to be local and its latest work is committed. If it may have been deleted remotely, ask which base to use.
+   - For any other failure, report the error and stop.
 
 3. **Resolve the worktree path.**
-   - If the user gave a path, use it exactly.
+   - Use a supplied path exactly if it is outside the repo. If it resolves inside the repo, propose a sibling directory and wait for the user's choice before creating anything.
    - Otherwise use a folder next to the main repo, named `<repo folder>-<new branch>`. For example, a repo at `~/repos/myproj` and branch `ui-updates` give `~/repos/myproj-ui-updates`.
-   - Never nest the worktree inside the repo: no `.claude/worktrees/`, and no path under the repo root.
+   - Resolve symlinks and check the resulting path against the repo root before creating the worktree.
 
 4. **Create the worktree with a new branch** (`-b`). Never check out the base branch itself into the worktree, which would collide with it being checked out in the main worktree.
 

@@ -17,7 +17,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-from global_files import backup
+from global_files import backup, symlink_problem
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 HOOK_SCRIPT = REPO_ROOT / "hooks" / "session_context.py"
@@ -111,6 +111,8 @@ def read_config(path: Path) -> dict[str, object]:
 
 def update_file(hook_file: HookFile, install: bool, dry_run: bool, script: Path = HOOK_SCRIPT) -> str:
     """Install or remove this repo's hooks in one file, and describe what happened."""
+    if hook_file.path.is_symlink():
+        return f"SKIPPED {symlink_problem(hook_file.path)}"
     try:
         current = read_config(hook_file.path)
     except ValueError as error:
@@ -131,7 +133,9 @@ def update_file(hook_file: HookFile, install: bool, dry_run: bool, script: Path 
 
 
 def hook_state(hook_file: HookFile, script: Path = HOOK_SCRIPT) -> str:
-    """Return `installed`, `missing`, or `stale` (installed with a different command) for one file."""
+    """Report whether sync manages this file and whether its hooks match."""
+    if hook_file.path.is_symlink():
+        return "symlink"
     try:
         current = read_config(hook_file.path)
     except ValueError:

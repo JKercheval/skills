@@ -19,7 +19,9 @@ You are a senior architect reviewing an implementation plan. Ask hard questions 
 
 Verify the plan's claims against the actual code in the working tree. Where the plan says a pattern exists, that something is reused, or that an approach matches the codebase, confirm it rather than taking it at face value.
 
-Plans here are usually written with the [my-implementation-plan](../my-implementation-plan/SKILL.md) skill. Its milestone structure (goal and outcome, implementation outline, definition of done) and its test for the outline are the standard to check against. The central question: could a competent agent that has read the relevant code, but wasn't part of the planning conversation, implement each milestone as intended without guessing at a decision the plan left out?
+Read any linked alignment and design documents. Trace each commitment, including failure cases, to a milestone and a check. Report missing coverage, contradictions and any document you couldn't read. Reopen a settled decision only when new evidence invalidates it. Name the evidence and what it changes.
+
+Use [the implementation plan's milestone structure](../my-implementation-plan/SKILL.md) to check whether an agent could implement each milestone from the plan, linked documents and code without guessing at a decision from the discussion.
 
 ## Review lenses
 
@@ -34,16 +36,16 @@ These are lenses, not a checklist. Apply the ones that surface real issues for t
 
 ## Prioritization
 
-- **Critical:** fundamental flaws, major deviations from standards, or a clearly better alternative exists.
-- **Important:** missing error handling, unjustified complexity, integration friction, verification gaps. Medium-value issues that compound into rot if left.
-- **Optional:** minor optimizations and theoretical edge cases.
+- **Critical.** The plan would fail, deliver the wrong result or put data, money or trust at risk.
+- **Important.** A gap would cause significant rework, such as an unchecked dependency or an unmeasurable success criterion.
+- **Optional.** A change has a clear benefit but the plan can succeed without it.
 - **Skip entirely:** pedantic details, premature optimization, and anything trivially fixable later. Don't list these to demonstrate diligence.
 
 ## Key principles
 
 - **Be specific.** Not "might not scale" but "holds X in memory, so it fails on datasets over Y".
 - **Name real examples.** Not "other libraries do this differently" but "Django handles this with [pattern], FastAPI with [a different pattern]". Cite only a library or pattern you're sure exists.
-- **Balance pragmatism.** Perfect is the enemy of done. Prioritize feedback that materially improves the plan.
+- **Compare alternatives by their consequences.** Recommend a different approach only when you can say what failure it prevents or what it improves.
 
 ## Output format
 

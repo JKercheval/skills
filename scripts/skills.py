@@ -64,7 +64,8 @@ MAX_COMPATIBILITY_CHARS = 500
 NAME_PATTERN = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 # Soft limits and heuristics from Claude Code and Anthropic authoring guidance.
-MAX_CLAUDE_LISTING_CHARS = 1536  # Claude Code truncates description + when_to_use here.
+# Claude Code's default per-skill limit includes both description and when_to_use.
+MAX_CLAUDE_LISTING_CHARS = 1536
 MAX_SKILL_LINES = 500
 MIN_DESCRIPTION_CHARS = 40
 XML_TAG_PATTERN = re.compile(r"<[^>\n]+>")
@@ -72,9 +73,8 @@ WHEN_PATTERN = re.compile(r"\b(use (it |this )?(when|for|to|after|before)|when )
 PERSON_PATTERN = re.compile(r"\b(I can|I will|I'll|you can|you should)\b", re.IGNORECASE)
 RESERVED_NAME_WORDS = ("anthropic", "claude")
 
-# Automatic skills share a startup listing of names and descriptions. Codex documents 8,000
-# characters as its fallback budget, the smallest documented limit of the two tools. Claude Code
-# uses 1% of the context window.
+# Codex uses 8,000 characters when the context size is unknown. The actual listing depends on
+# the tool, model and settings, so use this only as a reference for comparing descriptions.
 LISTING_BUDGET_CHARS = 8000
 LISTING_WARN_FRACTION = 0.75
 
@@ -109,9 +109,8 @@ class ValidationResult:
     """
     Errors break the spec or a tool. Warnings are best-practice problems.
 
-    `claude_auto` and `codex_auto` say whether each tool may choose the skill on its own, which
-    puts its name and description in that tool's startup listing. `listing_chars` is the size of
-    that entry.
+    `claude_auto` and `codex_auto` say whether each tool may select the skill on its own.
+    `listing_chars` estimates the cost of listing the name and description together.
     """
 
     skill: Skill
@@ -177,13 +176,19 @@ def link_skill(skill: Skill, target: Target, sources: list[Path], dry_run: bool)
         if real(dest) == real(skill.path):
             return "ok"
         if not is_managed(dest, sources):
-            return f"SKIPPED: {dest} is a symlink to {os.readlink(dest)}, not managed by this repo"
+            return (
+                f"SKIPPED: {dest} links to {dest.readlink()}, which this repo does not manage. "
+                f"To use {skill.path}, remove the link and run sync again."
+            )
         if not dry_run:
             dest.unlink()
             dest.symlink_to(skill.path, target_is_directory=True)
         return "relinked"
     if dest.exists():
-        return f"SKIPPED: {dest} is a real directory. Run `make adopt NAME={skill.name}`"
+        return (
+            f"SKIPPED: {dest} already exists and is not a link. Move it out of {dest.parent} and run sync "
+            f"again. Compare the moved copy with {skill.path} before deleting either."
+        )
     if not dry_run:
         target.root.mkdir(parents=True, exist_ok=True)
         dest.symlink_to(skill.path, target_is_directory=True)
@@ -365,14 +370,14 @@ def validate_skill(skill: Skill, readme_fields: bool = False) -> ValidationResul
     if len(short) > MAX_SHORT_DESCRIPTION_CHARS:
         result.warnings.append(
             f"`metadata.{SHORT_DESCRIPTION_KEY}` is {len(short)} characters. Keep it under "
-            f"{MAX_SHORT_DESCRIPTION_CHARS}: it loads in every session",
+            f"{MAX_SHORT_DESCRIPTION_CHARS} characters for the README and the invoke-only list",
         )
 
     when_to_use = frontmatter.get("when_to_use")
     listing = description + (when_to_use if isinstance(when_to_use, str) else "")
     if len(listing) > MAX_CLAUDE_LISTING_CHARS:
         result.warnings.append(
-            f"description + when_to_use is {len(listing)} characters. Claude Code truncates at "
+            f"description + when_to_use is {len(listing)} characters. By default, Claude Code truncates at "
             f"{MAX_CLAUDE_LISTING_CHARS}",
         )
 
@@ -409,7 +414,20 @@ def validate_skill(skill: Skill, readme_fields: bool = False) -> ValidationResul
         )
     if not body.strip():
         result.warnings.append("SKILL.md has no instructions after the frontmatter")
+    linked = {Path(os.path.normpath(link.split("#", 1)[0])) for link in markdown_links(body)}
+    for folder in ("references", "scripts"):
+        for path in sorted((skill.path / folder).rglob("*")):
+            relative = path.relative_to(skill.path)
+            if any(part.startswith(".") or part == "__pycache__" for part in relative.parts):
+                continue
+            if path.is_file() and relative not in linked:
+                result.warnings.append(f"Link `{relative}` directly from SKILL.md and say when to use it")
     return result
+
+
+def markdown_links(text: str) -> list[str]:
+    """Ignore examples in code so placeholder paths don't count as dependencies."""
+    return MARKDOWN_LINK.findall(INLINE_CODE.sub("", FENCED_CODE.sub("", text)))
 
 
 def broken_links(skill: Skill, skill_paths: dict[str, Path]) -> list[str]:
@@ -420,9 +438,8 @@ def broken_links(skill: Skill, skill_paths: dict[str, Path]) -> list[str]:
     """
     problems: list[str] = []
     for md_file in sorted(skill.path.rglob("*.md")):
-        text = INLINE_CODE.sub("", FENCED_CODE.sub("", md_file.read_text(encoding="utf-8")))
         where = md_file.relative_to(skill.path)
-        for target in MARKDOWN_LINK.findall(text):
+        for target in markdown_links(md_file.read_text(encoding="utf-8")):
             if EXTERNAL_LINK.match(target):
                 continue
             path = target.split("#", 1)[0]
@@ -712,10 +729,10 @@ def manual_skills_section(target: Target, listed: list[ListedSkill]) -> str:
     if not listed:
         return ""
     instruction = (
-        "The skills below load only when I type their name, so you can't load them yourself. When I "
+        "The skills below load only when I type their name. When I "
         "ask for one by name, read `SKILL.md` in the skill's folder under "
         f"`{display_path(target.root)}/` and follow it. When I ask what skills I have, or which would "
-        "fit a task, answer from this list."
+        "fit a task, include both this list and the automatic skills available in this session."
     )
     lines = [f"- `{skill.name}`: {skill.summary}" for skill in listed]
     return "\n".join([MANUAL_SKILLS_HEADING, "", instruction, "", *lines])
@@ -785,12 +802,12 @@ def cmd_validate(
         error_count += len(result.errors)
     automatic, chars, over = listing_report(results)
     print(
-        f"{len(skills)} skills checked, {error_count} errors. {automatic} automatic skills use "
-        f"{chars:,} of {LISTING_BUDGET_CHARS:,} listing characters",
+        f"{len(skills)} skills checked, {error_count} errors. Estimated listing for {automatic} automatic skills: "
+        f"{chars:,} characters in names and descriptions (fallback budget: {LISTING_BUDGET_CHARS:,}).",
     )
     if over:
         print(
-            f"warning  automatic skills use over {LISTING_WARN_FRACTION:.0%} of the listing budget. "
+            f"warning  the estimate exceeds {LISTING_WARN_FRACTION:.0%} of the fallback budget. "
             "Make workflow skills invoke-only, or shorten descriptions",
         )
     return 1 if error_count else 0
@@ -882,14 +899,18 @@ def main(argv: list[str] | None = None) -> int:
         prefix = "[dry run] " if args.dry_run else ""
         for entry in unlink_all(targets, sources, args.dry_run):
             print(f"{prefix}removed {entry}")
-        for line in remove_hooks(default_hook_files(), args.dry_run):
+        hook_lines = remove_hooks(default_hook_files(), args.dry_run)
+        for line in hook_lines:
             print(line)
-        return 0
+        return 1 if any("SKIPPED" in line for line in hook_lines) else 0
     if errors:
         print("Fix the errors above before linking.", file=sys.stderr)
         return 1
     exit_code = cmd_link(skills, targets, sources, args.dry_run, prune_stale=args.command == "sync")
     if args.command == "sync":
+        if exit_code:
+            print("Skipped global files and hooks because some skill links could not be installed.")
+            return exit_code
         sections = global_sections(targets, skills, global_paths)
         lines, differences = sync_global(GLOBAL_DIR, global_paths, args.dry_run, global_extra, sections)
         hook_lines = sync_hooks(default_hook_files(), args.dry_run)

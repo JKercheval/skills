@@ -736,7 +736,7 @@ def test_manual_skills_section_names_the_tools_folder_and_lists_each_skill(targe
 
     assert section.startswith("## Invoke-only skills\n\nThe skills below load only when I type")
     assert f"When I ask for one by name, read `SKILL.md` in the skill's folder under `{claude.root}/`" in section
-    assert "When I ask what skills I have, or which would fit a task, answer from this list." in section
+    assert "When I ask what skills I have, or which would fit a task, include both this list and the automatic skills" in section
     assert section.endswith("\n\n- `alpha`: Reviewing a diff.")
     assert cli.manual_skills_section(claude, []) == ""
 
@@ -799,6 +799,49 @@ def test_broken_links_ignores_links_in_code(source: Path) -> None:
     skill_dir = write_skill(source, "alpha", body=body)
 
     assert cli.broken_links(Skill("alpha", skill_dir), {"alpha": skill_dir}) == []
+
+
+def test_validation_checks_direct_links_to_bundled_files(source: Path) -> None:
+    body = "Read [notes](./references/notes.md#usage). Run `scripts/run.py`.\n"
+    folder = write_skill(source, "alpha", body=body)
+    (folder / "references").mkdir()
+    (folder / "scripts").mkdir()
+    (folder / "references/notes.md").write_text("[More](more.md)")
+    (folder / "references/more.md").write_text("Details")
+    (folder / "scripts/run.py").write_text("pass")
+    (folder / "scripts/__pycache__").mkdir()
+    (folder / "scripts/__pycache__/run.pyc").touch()
+
+    skill = Skill("alpha", folder)
+    warnings = cli.validate_skill(skill).warnings
+    assert len(warnings) == 2
+    assert any("references/more.md" in warning for warning in warnings)
+    assert any("scripts/run.py" in warning for warning in warnings)
+
+    with (folder / "SKILL.md").open("a") as handle:
+        handle.write("[More](references/more.md) and [run](scripts/run.py)")
+    assert cli.validate_skill(skill).warnings == []
+    (folder / "scripts/run.py").unlink()
+    assert any("scripts/run.py" in issue for issue in cli.broken_links(skill, {"alpha": folder}))
+
+
+def test_sync_does_not_publish_an_uninstalled_skill(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, source: Path, targets: list[Target], capsys: pytest.CaptureFixture[str],
+) -> None:
+    paths = cli.GlobalPaths(tmp_path / "CLAUDE.md", tmp_path / "AGENTS.md")
+    monkeypatch.setattr(cli, "default_global_paths", lambda: paths)
+    monkeypatch.setattr(cli, "default_targets", lambda: targets)
+    monkeypatch.setattr(cli, "default_hook_files", list)
+    manual = write_described_skill(source, "alpha", short="Reviewing a diff.", manual=True)
+    existing = write_skill(targets[1].root, "alpha")
+
+    assert cli.main(["--source", str(source), "sync"]) == 1
+
+    output = capsys.readouterr().out
+    assert str(existing) in output and str(manual.path) in output
+    assert "make adopt" not in output
+    assert not paths.codex_agents_md.exists()
+    assert not existing.is_symlink()
 
 
 def test_main_sync_fails_when_global_rules_are_missing(

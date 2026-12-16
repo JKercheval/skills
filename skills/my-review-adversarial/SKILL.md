@@ -13,7 +13,7 @@ disable-model-invocation: true
 
 Spawn parallel read-only reviewers to attack a code change, then judge their findings as the lead reviewer. The deliverable is a verdict. Do not change any code, and do not post anything to the pull request.
 
-Each reviewer gets a different lens, so their findings overlap only where a problem is real. If the environment lets you run reviewers on different models, you can spread them across models too, but don't depend on it.
+Give each reviewer a different lens. You can use different models if available. Reviewers can share a mistaken assumption, so verify their claims even when they agree.
 
 ## Step 1. Determine scope
 
@@ -37,11 +37,11 @@ Launch all reviewers in one message so they run in parallel, as read-only subage
 
 | Reviewer | Lens file |
 |---|---|
-| Correctness and security | `references/lens-correctness.md` |
-| Design | `references/lens-design.md` |
-| Code quality | `references/lens-code-quality.md` |
+| Correctness and security | [Correctness and security checks](references/lens-correctness.md) |
+| Design | [Design checks](references/lens-design.md) |
+| Code quality | [Code quality checks](references/lens-code-quality.md) |
 
-Build each prompt from `references/reviewer-prompt.md`. Fill in the intent, how to get the diff, and the absolute path of the reviewer's lens file inside this skill's folder, so the reviewer reads the lens itself. When you split a large change, add that reviewer's area and file list. Follow [delegate to subagents](../my-engineering-principles/references/delegate-to-subagents.md).
+Build each brief from the [reviewer prompt](references/reviewer-prompt.md). Include the intent, how to get the diff and the absolute path of that reviewer's lens file. For a split review, add the area and file list. Follow [delegate to subagents](../my-engineering-principles/references/delegate-to-subagents.md).
 
 ## Step 4. Synthesize
 
@@ -49,12 +49,12 @@ As results come back:
 
 1. Parse every finding.
 2. Merge duplicates. Different reviewers describe the same issue differently. Note which reviewers raised it.
-3. Mark consensus. A finding raised independently by two or more reviewers, from different lenses, is the strongest signal.
+3. Use agreement to decide what to check first. Give a reproducible failure from one reviewer more weight than a shared assumption.
 4. Note disagreements, where one reviewer flags something another explicitly considered fine.
 
 ## Step 5. Lead judgment
 
-You are the lead reviewer: a pragmatic senior engineer, not a neutral aggregator. Read `references/lead-judgment.md` and apply it. Check each finding against the code yourself before you keep it.
+Apply [lead judgment](references/lead-judgment.md) and check each finding against the code yourself.
 
 Put every finding in one bucket:
 
@@ -67,11 +67,7 @@ For each finding, include which reviewers raised it, its bucket, and a one-line 
 
 ## Output
 
-### Intent
-> The intent paragraph from Step 2.
-
-### Reviewers
-One line per reviewer: its lens (and area, if split) and its number of findings.
+Start with the verdict and the strongest reason for it. Give the intent from Step 2 and identify any gaps in review coverage. Explain material disagreements alongside the finding they concern.
 
 ### Act on
 Each finding: what's wrong with `file:line`, which reviewers raised it, and why it matters.
@@ -84,6 +80,3 @@ A brief list.
 
 ### Dismissed
 Each rejected finding with a one-line reason.
-
-### Agreement map
-Where reviewers agreed, where they diverged, and what that pattern says about the change.

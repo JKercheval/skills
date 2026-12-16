@@ -9,7 +9,7 @@ Be ambitious about structure. Don't stop at local cleanup. Look for restructurin
 Apply the ones that are relevant.
 
 1. **Push for structural simplification.** "This could be a bit cleaner" is not enough. Look for a reframing that deletes complexity instead of rearranging it, and push hard for it.
-2. **Watch file growth.** Treat a change that pushes a file from under about 1,000 lines to over it as a strong smell. Ask whether the code should be split into helpers or modules first. Accept it only for a clear structural reason, when the file stays well organized.
+2. **Check growing files for unrelated responsibilities.** Explain which changes now have to happen together and how a split would help. Line count alone does not establish a problem.
 3. **No tangled growth in existing code.** Be suspicious of new ad-hoc conditionals, scattered special cases, and one-off branches inserted into unrelated flows. Treat "odd if statements in random places" as a design problem, not a style nit. Prefer a dedicated helper, state machine, or module over tangling an existing path.
 4. **Clean the design, don't just accept working code.** If the behavior can stay the same while the structure gets meaningfully cleaner, push for the cleaner version. Prefer changes that remove moving pieces over refactors that spread the same complexity around.
 5. **Prefer direct, boring code over clever or magical code.** Flag brittle or hidden behavior, generic mechanisms that hide simple assumptions about data shape, and thin wrappers or pass-through helpers that add indirection without clarity.
@@ -21,10 +21,10 @@ Report structural problems and missed simplifications first, then tangled branch
 
 ## Approval bar
 
-Don't approve because the behavior seems correct. Treat these as blockers unless the author can justify them:
+Recommend blocking a change when you can show how the design makes a likely change harder or more error-prone. Examples include the following.
 
 - The change keeps a lot of incidental complexity that a restructuring would delete.
-- It pushes a file from under about 1,000 lines to over it.
+- Unrelated responsibilities share mutable state, so changing one can break the other.
 - It adds ad-hoc branching that tangles an existing flow, or scatters feature checks across shared code.
 - It adds an unneeded abstraction, wrapper, or cast-heavy contract, duplicates an existing helper, or puts logic in the wrong layer when the right one is clear.
 

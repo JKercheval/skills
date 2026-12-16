@@ -10,17 +10,13 @@ metadata:
 
 # Blast radius
 
-Find what a change breaks somewhere else, before it ships.
+Find what the change could break outside the diff. Look for consumers a symbol search would miss, such as clients that read the serialized response. Run the code to test the assumptions that determine whether the change is safe. Identify any you could not verify.
 
-Listing the callers is not the job. Anyone can search for those in seconds. The job is the breakage a search won't show you.
+## Evidence for each assumption
 
-## Don't trust your own write-up
+For each assumption, give the strongest evidence you can reasonably obtain.
 
-A my-blast-radius write-up that sounds right is worthless on its own, because it sounds just as convincing when it's wrong. So don't hand back only a write-up. Find the one or two facts the change's safety depends on, and prove them by running code.
-
-For each fact the safety depends on, get it as far down this list as is cheap, and say where it stopped:
-
-1. **You said so.** Worthless on its own.
+1. **Unverified.** You have a plausible explanation but no evidence yet.
 2. **You pointed at the line.** A real `file:line`, or the library's own source.
 3. **You showed the failure can't happen.** You walked the failure path step by step, and it can't be reached.
 4. **You ran it.** A script or test that calls the real code and fails loudly if you're wrong.
@@ -31,7 +27,7 @@ Level 4 is usually one small script that imports the same library version the ap
 ## Steps
 
 1. **Read the change.** Get the diff (`git diff <base>...HEAD`, or `gh pr view <number>` and `gh pr diff <number>` for a pull request) and the commit messages. List the symbols it adds, changes, and deletes, and what it now does differently, including anything the diff doesn't spell out.
-2. **Find the fact it's safe because of.** Most changes that look risky are safe because of one or two facts, such as "this call only drops cache entries that are already expired, and does nothing else". Find those facts. If they hold, most of the risky cases are cleared at once. Spend your time here, not on a long list of maybes.
+2. **Identify the assumptions that matter.** For example, "this call only drops cache entries that are already expired." Check the assumptions that would rule out several failures at once.
 3. **Look where a search stops.**
    - Read the source of any library the change calls, at the version the project pins, including local patches.
    - Work out when the code runs: async ordering, callbacks, lifecycle hooks, teardown, retries.
@@ -43,7 +39,7 @@ Level 4 is usually one small script that imports the same library version the ap
 ## What to hand back
 
 - **What it does.** What changed, including the part that isn't obvious.
-- **What it's safe because of.** The one or two facts, the level each reached on the list above, and the proof. If you couldn't prove one, write "unproven".
+- **Safety assumptions.** State the evidence level for each assumption. For unverified assumptions, say what would settle them.
 - **Risks.** For each: how it breaks, the `file:line`, how likely and how bad, and how to check it. Paste the proof for the ones that matter.
 - **Cleared.** What you checked and why it's fine.
 - **Before you merge.** The cheapest test or reproduction that would catch the real bug, including the script you wrote.

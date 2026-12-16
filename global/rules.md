@@ -7,7 +7,7 @@
 - Never add AI attribution to commit messages: no "Co-Authored-By" lines naming an AI, no "Generated with" footers.
 - Comments posted on my behalf end with "Drafted by <agent>, reviewed by <reviewer>". Use your own name for <agent>: Claude, Codex, or whatever you are. For <reviewer>, use `REVIEWER_NAME` if it is set; otherwise use the output of `gh api user --jq '.name // .login'`. A pull request review carries it on its summary, not on each inline comment.
 - Commit messages: an imperative title under 50 characters with no trailing period, then a body saying what changed and why, in bullets when there are several changes. Don't hard-wrap lines.
-- Never commit or push to `main` or `master` unless I say so or the repo's instructions allow it. If you're on one when it's time to commit, stop and ask. Never force-push.
+- Commit or push to `main` or `master` only if I say so or the repo's instructions allow it. If you're on one of those branches without permission when it's time to commit, stop and ask. Never force-push.
 - Don't open, merge, or close a pull request, or merge into `main`, until I say so for that one. Propose it when it's the next step. Merging `main` into the working branch needs no approval.
 - When I say to merge a pull request once CI passes, wait for its checks to finish and pass, then merge. `gh pr merge --auto` merges at once when the repository has auto-merge off or requires no checks.
 - Merge a pull request as a squash merge, unless the repository's instructions or I say otherwise: `gh pr merge <number> --squash --subject "<title> (#<number>)" --body-file <file>`. The subject is the PR title followed by `(#<number>)`. The body is the part of the PR description that says what the change does and why, including the reasons for its decisions, copied as written. Leave out everything else, such as notes for the reviewer, test output, screenshots, and footers. If the repository does not allow squash merges, ask me.
@@ -36,7 +36,7 @@
 ## Improving the instructions
 
 - When a skill, these rules, or a prompt led you wrong or left out something you needed, suggest the edit in your reply: the change, and the mistake it prevents.
-- Never edit a skill or these global instructions unless I ask.
+- Edit a skill or these global instructions only if I ask.
 - Agent memory may keep a lesson, but a lesson that should change how agents work also goes in a suggestion, because other tools and machines don't load this memory.
 
 ## Python

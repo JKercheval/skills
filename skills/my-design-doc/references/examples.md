@@ -24,7 +24,7 @@ This one has a table of the parts, because five parts are involved and each need
 >
 > The column name `log_location` and its three values are commitments, because the archive job and the log service both read them. The layout of the archive file is left to the plan, with one requirement: the file would hold every field the cluster holds for a log line, so that an archived log would render the same and could be loaded back into the cluster.
 >
-> We considered one file for each customer and day, which would cost less to store. Opening one build's log would then mean reading a whole day of that customer's logs, which would not meet the 2 seconds that the alignment doc commits to.
+> We considered one file per customer per day, which would cost less to store. Opening one build's log would require reading that customer's logs for the whole day. We chose one file per build to limit each read to the requested log. We would reconsider the cheaper layout if a test with representative logs showed it met the target of opening 95% of archived logs within 3 seconds.
 >
 > We also considered leaving out the column and having the log service ask the cluster first and file storage second. Every archived log would then cost two reads, and a log that is missing from both places would look the same as a log that was never written.
 >
@@ -39,7 +39,7 @@ This one has a table of the parts, because five parts are involved and each need
 >
 > This order would keep a log from ever being in neither place. If the job stops after step 1 or 2, the log would still be served from the cluster, and the next run would write the file again. If it stops after step 3, the log would be served from the file, and the cluster would keep a copy that nothing reads. The next run would delete that copy, because the job would also look in the cluster for logs whose `log_location` is `archive`.
 >
-> If the job stops running altogether, logs would stay searchable and the cost would stop falling, and nothing a customer sees would show it. An alert would therefore fire when a log whose `log_location` is `cluster` is more than 32 days old.
+> If the archive job stops, older logs would stay in the cluster and storage costs would stop falling. Search would still cover only the last 30 days, so customers might not notice. An alert would fire if a log older than 32 days still had `log_location` set to `cluster` after the initial migration.
 >
 > ## Reading, searching, and deleting
 >
@@ -74,14 +74,14 @@ This one has no headings and no table. It follows one event through the parts, b
 > 1. The provider would send a `payment.settled` event to the webhook endpoint.
 > 2. The endpoint would check the event's signature, store the event, and answer. It would do nothing else. It would store an event of any type, so that the provider never sends an event again because Tessel did not recognize it.
 > 3. The worker would read the stored event and call a new operation of the payments module, `apply_status`, with the payment's id, the new status, and the time the provider recorded for the change. The worker would skip an event whose type it does not handle.
-> 4. `apply_status` would update the payment and mark its order paid in one database transaction. The poller's own code does both today, and that code would move into `apply_status`.
+> 4. For a new settlement, `apply_status` would update the payment and mark its order paid in one database transaction. The poller's own code does both today, and that code would move into `apply_status`.
 >
 > The payments module would be the only part that changes a payment's status. Two of its rules exist because of how the provider delivers events:
 >
 > - The provider can send the same event more than once. The endpoint would store an event once for each of the provider's event ids, so a second delivery would change nothing.
-> - Events can arrive out of order. The payments module would store, with each payment, the time the provider recorded for its current status. `apply_status` would apply a change only if the provider's time for it is later than the stored one, so a late `payment.pending` event would not undo a settled payment. A payment that exists now has no stored time, and the first change to it would always apply.
+> - Events can arrive out of order. The payments module would store the provider's timestamp with each status. Once a payment has a timestamp, `apply_status` would accept only a later change. For a payment without a timestamp, the worker would first fetch the provider's current status and timestamp and apply them through `apply_status`. If that lookup fails, the event would stay queued. The worker would then apply the queued event only if it is newer. An old `payment.pending` event could therefore never undo a settlement the poller had already recorded.
 >
-> The 5 seconds, the repeated deliveries, and the deliveries out of order come from the provider's documentation, and we have not seen them happen. The provider's sandbox can send both kinds of delivery on request, and we would run them against the endpoint before the plan is written.
+> The provider documents the 5-second timeout, repeated deliveries and out-of-order events. We have not observed them yet. Before writing the plan, we would test duplicate and out-of-order deliveries in the provider's sandbox. We would also start with a settled payment that has no timestamp and deliver an older `payment.pending` event first. The payment must stay settled and the order must stay paid.
 >
 > The poller would call `apply_status` too, with the time that the provider's status API returns for the change. A payment whose event never arrives would therefore still be marked, at most an hour late, and both paths would follow the same rules. We considered removing the poller. According to its documentation, the provider stops sending an event after three days of failed deliveries, so after a longer outage of the endpoint nothing would find the payments that were missed.
 >
@@ -91,10 +91,10 @@ This one has no headings and no table. It follows one event through the parts, b
 >
 > The change would be released in three steps:
 >
-> 1. The endpoint would store events, and the worker would not run. For a week, a report would compare the stored events with what the poller found, to confirm that the provider sends an event for every change the poller reads.
+> 1. The endpoint would store events, and the worker would not run. The poller would use `apply_status` to record the provider's timestamp with each status it reads. For a week, a report would compare the stored events with what the poller found, to confirm that the provider sends an event for every change the poller reads.
 > 2. The worker would run, and the poller would still run every 5 minutes.
 > 3. The poller would run once an hour.
 >
-> Going back from step 3 would mean setting the poller to 5 minutes again. Going back from step 2 would mean stopping the worker, and the stored events would stay for the worker to apply later.
+> Going back from step 3 would mean setting the poller to 5 minutes again. Going back from step 2 would mean stopping the worker. The stored events would stay for the worker to apply later. To undo step 1, we would stop webhook delivery and keep the poller recording timestamps so that old events remain safe to replay.
 >
 > The operation name `apply_status` and its three inputs are commitments, because the worker and the poller both call it. The table that holds the stored events is left to the plan.

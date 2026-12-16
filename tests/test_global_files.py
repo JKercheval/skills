@@ -80,9 +80,7 @@ def test_generated_file_starts_with_marker_naming_its_source(tmp_path: Path, pat
     assert first_line.startswith("<!-- Generated from the skills repo (global/rules.md).")
 
 
-# A file generated from RULES, exactly as `make sync` writes it. Files on other machines were
-# written in this format, so if it changes they no longer read as generated-and-untouched, and
-# every machine's next sync refuses to overwrite them. Change this literal only on purpose.
+# If the marker format changes, sync must still recognize untouched files from earlier installs.
 PINNED_OUTPUT = (
     "<!-- Generated from the skills repo (global/rules.md). Edit it there and run `make sync`. "
     "sha256:c5836ab7d452f2ff5b314adc0826d982c28e1d499e11f5b090b0e890c0a5a6ed -->\n"
@@ -241,11 +239,42 @@ def test_review_of_a_dry_run_shows_the_diff_and_asks_nothing(tmp_path: Path) -> 
 
 
 def test_dry_run_writes_nothing(tmp_path: Path, paths: GlobalPaths) -> None:
-    lines, _ = gf.sync_global(make_global(tmp_path, style=STYLE), paths, dry_run=True)
+    folder = make_global(tmp_path, style=STYLE)
+    lines, _ = gf.sync_global(folder, paths, dry_run=True)
 
     assert not paths.claude_md.exists()
     assert not paths.codex_agents_md.exists()
-    assert all(line.startswith("[dry run]") for line in lines)
+    assert lines == [
+        f"[dry run] {paths.claude_md}: written",
+        f"[dry run] {paths.codex_agents_md}: written",
+    ]
+
+    gf.sync_global(folder, paths, dry_run=False)
+    assert paths.claude_md.is_file()
+    assert paths.codex_agents_md.is_file()
+
+
+@pytest.mark.parametrize("dangling", [False, True])
+def test_sync_leaves_global_symlink_and_target_alone(tmp_path: Path, paths: GlobalPaths, dangling: bool) -> None:
+    target = tmp_path / "dotfiles.md"
+    if not dangling:
+        target.write_text("Keep these rules.")
+    link = paths.claude_md
+    link.parent.mkdir(parents=True)
+    link.symlink_to(target)
+    folder = make_global(tmp_path)
+
+    preview = gf.check_global(folder, paths)
+    lines, differences = gf.sync_global(folder, paths, dry_run=False)
+
+    assert link.is_symlink() and link.readlink() == target
+    assert target.exists() != dangling
+    if not dangling:
+        assert target.read_text() == "Keep these rules."
+    assert differences == []
+    assert not list(link.parent.glob("*.bak-*"))
+    for report in (preview, lines):
+        assert any("ERROR" in line and str(link) in line and str(target) in line for line in report)
 
 
 def test_size_warnings_flag_long_files(tmp_path: Path, paths: GlobalPaths) -> None:
