@@ -51,9 +51,9 @@ Per-machine settings go in `local.mk`: extra skill folders (`EXTRA_SOURCES`) and
 
 Claude Code shows at most 1,536 characters of `description` plus `when_to_use`. The Claude API rejects names that contain "anthropic" or "claude".
 
-### Descriptions decide whether a skill is used
+### The description determines whether a skill is used
 
-At startup each tool sees only every skill's `name` and `description`. The agent picks a skill by matching the task against the description, so a skill whose description lacks the words in the user's request does not load for that request.
+At startup each tool loads only every skill's `name` and `description`. The agent picks a skill by matching the task against the description, so a skill whose description lacks the words in the user's request does not load for that request.
 
 - Say what the skill does and when to use it: "Reviews Python diffs for missing type hints and imports inside functions. Use when reviewing Python code or before the user commits Python changes."
 - Write in third person. "Reviews diffs", not "I can review" or "You can use this to".
