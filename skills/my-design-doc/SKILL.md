@@ -13,7 +13,7 @@ Write a design doc, based on our discussion or on the brief you were given.
 
 A design doc is the technical proposal that is agreed after the alignment doc and before anyone writes an implementation plan. The alignment doc says what will be built and why. The design doc says how it will be built, at the level of its parts: what each part is responsible for, the contracts between the parts, the data that is stored, and how the system moves from its current state to the new one. It leaves what happens inside one part, and the order in which the work is done, to the plan.
 
-A part is a piece of the system that can be built or changed on its own and that the rest of the system reaches only through a contract, such as a service, a module, a job, a table, or an outside system. A contract is what one part promises another: the operation or the message, when it happens, what it carries that the other part reads, and what the other part can rely on, such as order, repetition, and timing.
+A part is a piece of the system that can be built or changed on its own and that the rest of the system reaches only through a contract, such as a service, a module, a job, a table, or an outside system. A contract is what one part guarantees to another: the operation or the message, when it happens, what it carries that the other part reads, and what the other part can rely on, such as order, repetition, and timing.
 
 The document has two types of readers. The first is the engineer or group of engineers who has to agree to it, called the approver below. Write for a colleague who knows the system and was not in the discussion, even when the approver was. After the opening, the approver can say how the solution would be built and why it would be built that way. After one reading, they can answer "yes, write the plan" or "change this first", and they can say which part would handle a case the document does not mention. The second type of reader is the agent that writes an implementation plan from the document. It treats each statement in the document as a requirement, and each detail the document leaves out as its own to choose.
 
@@ -42,7 +42,7 @@ If you cannot recommend a design without an answer you don't have, ask whoever a
 
 ## What to consider
 
-Each item below applies only in the situation it names. None of them is a part the document must have, and none gets a section because design docs usually have one, such as background, alternatives considered, security, testing, or rollout. An item that applies is a sentence where it is relevant, and it gets a section only when it needs several paragraphs. The project decides the headings and the order.
+Each item below applies only in the situation it names. None of them is a part the document must have, and none gets a section because design docs usually have one, such as background, alternatives considered, security, testing, or rollout. An item that applies is a sentence where it is relevant, and it gets a section only when it needs several paragraphs. Choose the headings and the order to fit the project.
 
 - When more than one part takes part in handling a request or an event, follow the main case through the parts in order: which part does what, and what passes between them.
 - When a diagram shows how the parts connect more clearly than a paragraph does, add one in a text format such as Mermaid. The diagram illustrates the document's statements and does not replace them.
@@ -65,7 +65,7 @@ Read the draft as someone who has only the document and the alignment doc.
 - Apply the two-teams test to each part and each contract. Where the document fails it, add the missing sentence or list the choice as an open question. Cut a detail that the parts need not agree on, that would be easy to change later, and that the approver would accept either way.
 - Read the alignment doc again, and confirm that the design delivers each of its statements, including what it says would happen in its hard situations.
 - Follow the hardest case through the parts. Confirm that no step needs data or an operation that no part provides, and that when the system stops between two steps, one part is responsible for finishing the work.
-- Pick a failure the document leaves out, and point to the words that decide which part handles it. If you need a fact from the discussion to decide it, put that fact in the document.
+- Pick a failure the document leaves out, and point to the words that determine which part handles it. If you need a fact from the discussion to decide it, put that fact in the document.
 - Ask what gets worse under this design, such as what costs more, runs slower, or is harder to change later. If the document does not say, add it.
 - For each open question, read the document as if a different answer had been chosen, and confirm that the question names everything that would change.
 

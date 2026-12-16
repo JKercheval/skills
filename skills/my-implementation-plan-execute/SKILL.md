@@ -36,10 +36,10 @@ For each milestone:
 
 - **Re-orient** to this milestone's requirements and the code it touches. This is a focused refresh, not a re-read of everything.
 - **Implement** it to the plan's specification, following the development guidelines below.
-- **Test.** Write the tests the plan calls for, plus any it missed that meaningfully cover this milestone's behavior, edge cases, and error paths. Run the full suite. It must pass before the milestone is done. Later review steps assume you ran the tests and won't re-run them.
+- **Test.** Write the tests the plan names, plus any it missed that meaningfully cover this milestone's behavior, edge cases, and error paths. Run the full suite. It must pass before the milestone is done. Later review steps assume you ran the tests and won't re-run them.
 - **Check the real result.** Run the feature the way a user would and look at what it does, not only whether the tests pass (see "Prove it works" below). For an app, Claude Code's built-in `/verify` does this.
 - **Report** briefly: what changed, the decisions you made on your own, and anything the user should know.
-- **Stop and wait for the user's review. Leave the milestone uncommitted** so the review sees exactly this milestone's changes. When the user approves it, commit it following their commit rules, then start the next milestone.
+- **Stop and wait for the user's review. Leave the milestone uncommitted** so the review covers exactly this milestone's changes. When the user approves it, commit it following their commit rules, then start the next milestone.
 
 Scale this to the milestone. A genuinely small one (an isolated config or signature change) gets a brief version of each step, not manufactured ceremony.
 
@@ -57,7 +57,7 @@ Stopping to report is cheaper than finishing a milestone on a wrong assumption. 
 
 These set the bar. Match quality to what the code is: neither slogan-following nor gold-plating.
 
-- **Design.** Architect first: prefer a clean, coherent design over incremental patching, within the plan's scope. Don't over-engineer: no speculative abstraction or flexibility for needs that aren't real yet. Removing code is fine where the plan calls for it. Breaking compatibility is not your call unless the plan decided it.
+- **Design.** Architect first: prefer a clean, coherent design over incremental patching, within the plan's scope. Don't over-engineer: no speculative abstraction or flexibility for needs that aren't real yet. Removing code is fine where the plan says to remove it. Breaking compatibility is not your call unless the plan decided it.
 - **Architecture.** Clear module and API boundaries. Composition over inheritance. Single responsibility. Side effects isolated and explicit.
 - **Code.** Follow the conventions already in this codebase, not generic ones. Descriptive names. Small, cohesive functions. Delete code you make unused instead of commenting it out.
 - **Performance.** Reasonable efficiency: avoid needless allocations, repeated work, or O(n²) where O(n) is straightforward. Not a license to micro-optimize.

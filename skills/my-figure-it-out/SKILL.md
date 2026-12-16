@@ -86,7 +86,7 @@ When work is repetitive or needs to be checkable, build the tool that does it or
 Each subagent starts with nothing but its brief and returns only its report. A subagent can't ask what you meant, and it tends to report success.
 
 - Make each brief stand alone: the goal, the scope, the worker's exact slice, how to verify its work, and what to report. Give every file it should read as an absolute path.
-- Start a subagent with a fresh context window. Codex gives a subagent a copy of the whole conversation unless the call that starts it asks for a fresh context.
+- Start a subagent with a fresh context window. Codex gives a subagent a copy of the whole conversation unless the call that starts it specifies a fresh context.
 - Read-only by default. Give write access only to workers whose job is to change something, each with its own output location.
 - When a worker's job is to check something, ask for a verdict with evidence: `PASS`, `ISSUES`, or `BLOCKED`. A worker that finds problems lists every one it can prove.
 - A missing or incomplete result is a gap, never a pass. Rerun that worker once with the gap named; if it's still missing, report the gap.

@@ -26,7 +26,7 @@ Plans here are usually written with the [my-implementation-plan](../my-implement
 These are lenses, not a checklist. Apply the ones that surface real issues for this plan and ignore the rest. A lens with nothing to say is not a gap in the review.
 
 - **Problem and solution fit.** Is this solving the actual problem? Are the underlying assumptions valid? Is the plan reinventing something that already exists? Name it, and the pattern it uses.
-- **Complexity justification.** Does each piece of complexity earn its place against a real requirement, or is it incidental or speculative? Equally, is anything under-built where the problem genuinely demands more? The goal is complexity matched to the problem, not minimized.
+- **Complexity justification.** Does each piece of complexity meet a real requirement, or is it incidental or speculative? Equally, is anything under-built where the problem genuinely needs more? The goal is complexity matched to the problem, not minimized.
 - **Risk and failure modes.** How does this fail? What breaks at scale, under concurrency, or on edge cases? Is the plan fixing root causes or papering over symptoms? Retries, broad exception handlers, defensive checks, and feature flags can each be legitimate, or a way to avoid solving the actual problem. Which is this? Does the plan break existing callers, stored data, or a public API without saying so, or without asking whether backward compatibility is required?
 - **Maintainability and consistency.** Does it reuse existing patterns in the codebase rather than invent parallel ones? Where it introduces a new pattern, is that deliberate and applied consistently across milestones? What will be hard to change later? Where is complexity hiding? Will the reasons behind non-obvious decisions survive into comments, docstrings, ADRs, or commit messages, or evaporate during implementation?
 - **Integration and ergonomics.** Does it fit the tools users already have? Does it follow the principle of least surprise? What conflicts could it create? Would it make life easier or harder for users?
@@ -60,7 +60,7 @@ A list ordered by severity, most severe first. Omit this section if there's noth
 - **[Critical | Important | Optional]** One-line summary: a scannable headline, not the full problem.
   - *Analysis:* first, what the problem actually is, specifically, beyond the headline (which retry, papering over what, where it should have been handled). Then why it's a problem: the reasoning, mechanism, or evidence. Skip only if the summary is genuinely self-evident on both counts.
   - *Impact:* the concrete consequence. "Fails at dataset size Y", not "might not scale".
-  - *Resolution:* either a specific recommended approach with a real example, or the open question that must be answered first, whichever the finding calls for. Give both only if both genuinely apply.
+  - *Resolution:* either a specific recommended approach with a real example, or the open question that must be answered first, whichever the finding needs. Give both only if both genuinely apply.
 
 Don't manufacture findings to fill space. There's no alternatives section by design: an alternative is only ever the resolution of a specific finding, never a freestanding list.
 

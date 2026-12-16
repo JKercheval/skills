@@ -33,7 +33,7 @@ These are lenses, not a checklist. Apply the ones that surface real issues for t
 - **Evidence of done.** Is each milestone's "done when" something someone could observe or check? Would it catch the milestone being done badly, or only being done at all?
 - **Assumptions.** Which tool features, access, data, people, or time does the plan rely on without checking? Which of those would change the plan's shape if wrong?
 - **Risks and failure modes.** How does each milestone fail, and would anyone notice? Is the plan addressing the real problem or working around it?
-- **Scope and complexity.** Is anything over-built for the goal, or under-built where the goal genuinely demands more? Is anything quietly outside the stated scope, or missing that the goal needs?
+- **Scope and complexity.** Is anything over-built for the goal, or under-built where the goal genuinely needs more? Is anything quietly outside the stated scope, or missing that the goal needs?
 - **Decided and open.** Is anything presented as decided that the plan doesn't justify? Does an open question block more than the plan says it does?
 - **Handoff.** Could an agent plan each milestone in depth from what's written, or would it have to guess at decisions from the discussion? Is anything dictated that the person doing the work should decide?
 

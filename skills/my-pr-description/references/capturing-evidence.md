@@ -7,7 +7,7 @@ Tools for screenshots and recordings, and how the files reach the pull request. 
 Use it in Claude Code and in Codex. It runs its own browser from shell commands, needs no login, and shows nothing from the user's own browser sessions.
 
 - Check it is installed with `playwright-cli --help`. If the command is missing, say so in the description rather than skip the screenshot. To install: `npm install -g @playwright/cli@latest`.
-- Serve the page over HTTP before opening it: the CLI refuses `file:` URLs, and a screenshot taken after a refused open is a blank page. For a static page, `python3 -m http.server 8765` from the folder that holds it.
+- Serve the page over HTTP before opening it: the CLI rejects `file:` URLs, and a screenshot taken after a rejected open is a blank page. For a static page, `python3 -m http.server 8765` from the folder that holds it.
 - Open: `playwright-cli open http://localhost:8765`.
 - To click or type, first run `playwright-cli snapshot`. It writes the page's elements with refs such as `e7` to a file under `.playwright-cli/` and prints that path. Then `playwright-cli click e7` or `playwright-cli fill e6 "<text>"`. The commands take refs, not CSS selectors.
 - Screenshot: `playwright-cli screenshot --filename=<path>.png`.

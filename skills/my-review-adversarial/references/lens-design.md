@@ -36,6 +36,6 @@ Is the complexity justified by what the code accomplishes?
 - Dead code, unused imports, leftover parameters.
 - "Just in case" code paths with no current callers.
 - Compatibility paths kept alive after a migration finished.
-- Does the user benefit justify the complexity? Every feature, option, and setting should earn its place. A half-finished feature is worse than a missing one.
+- Does the user benefit justify the complexity? Every feature, option, and setting should be worth the complexity it adds. A half-finished feature is worse than a missing one.
 
 Simpler is better unless simpler is wrong. Three lines of duplication beat a premature abstraction.

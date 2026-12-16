@@ -37,7 +37,7 @@ If you cannot recommend an approach without an answer you don't have, ask whoeve
 
 ## What to consider
 
-Each item below applies only in the situation it names. None of them is a part the document must have. The project decides the headings and the order, and a short document needs no headings.
+Each item below applies only in the situation it names. None of them is a part the document must have. Choose the headings and the order to fit the project. A short document needs no headings.
 
 - When the problem or the change is hard to picture from a description, add a concrete example, such as a number before and after, or one situation followed from start to end when the behavior is a sequence of steps. The example illustrates the document's statements and does not replace them.
 - When a situation is the reason a part of the solution exists, say so where you describe that part.
@@ -54,8 +54,8 @@ Each item below applies only in the situation it names. None of them is a part t
 Read the draft as someone who has only the document.
 
 - Apply the two-teams test to each part. Where the document fails it, add the missing sentence or list the choice as an open question. Cut a detail the approver would accept either way.
-- Pick a hard situation the document leaves out, and point to the words that decide its outcome. If you need a fact from the discussion to decide it, put that fact in the document.
-- Check the opening against the hardest situation, and change the opening if it promises more than that situation allows. "Reminders would stop as soon as the customer pays" promises too much for a product that never receives a bank transfer. "Reminders would stop when the payment is recorded" does not.
+- Pick a hard situation the document leaves out, and point to the words that determine its outcome. If you need a fact from the discussion to decide it, put that fact in the document.
+- Check the opening against the hardest situation, and change the opening if it claims more than that situation allows. "Reminders would stop as soon as the customer pays" claims too much for a product that never receives a bank transfer. "Reminders would stop when the payment is recorded" does not.
 - Ask who would be worse off after the change, and what part of the problem would remain. If the document does not say, add it.
 - For each open question, read the document as if a different answer had been chosen, and confirm that the question names everything that would change.
 
