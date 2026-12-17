@@ -44,7 +44,7 @@ Match a ticket introduction or short summary to its subject.
 
 ## Final pass
 
-Reread the finished document against "How to write" in the global instructions.
+Reread the document, or the part you added or changed, against "How to write" in the global instructions before you send it.
 
 ## Example
 
