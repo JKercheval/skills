@@ -55,7 +55,7 @@ Stopping to report is cheaper than finishing a milestone on a wrong assumption. 
 
 ## Development guidelines
 
-- **Design.** Architect first: prefer a clean, coherent design over incremental patching, within the plan's scope. Don't over-engineer: no speculative abstraction or flexibility for needs that aren't real yet. Removing code is fine where the plan says to remove it.
+- **Design.** Architect first: prefer a clean, coherent design over incremental patching, within the plan's scope. Don't over-engineer: no speculative abstraction or flexibility for needs that aren't real yet. Removing code is fine where the plan says to remove it. A change that breaks compatibility is a reason to stop (see the stop list above).
 - **Architecture.** Clear module and API boundaries. Composition over inheritance. Single responsibility. Side effects isolated and explicit.
 - **Code.** Follow the conventions already in this codebase, not generic ones. Descriptive names. Small, cohesive functions. Delete code you make unused instead of commenting it out.
 - **Performance.** Reasonable efficiency: avoid needless allocations, repeated work, or O(n²) where O(n) is straightforward. Not a license to micro-optimize.
