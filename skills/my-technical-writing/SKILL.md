@@ -44,7 +44,7 @@ Match a ticket introduction or short summary to its subject.
 
 ## Final pass
 
-Reread the document, or the part you added or changed, against "How to write" in the global instructions before you send it.
+Reread the document, or the part you added or changed, against "How to write" in the global instructions before you send it. If the document is a file, run the [phrase check](../my-unslop/scripts/check_phrases.py) on it, `python3 <skills-directory>/my-unslop/scripts/check_phrases.py <file>`, and reread each sentence it reports.
 
 ## Example
 

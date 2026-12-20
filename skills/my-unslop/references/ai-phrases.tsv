@@ -1,0 +1,135 @@
+# Phrases that usually stand in for a fact the writer did not state. scripts/check_phrases.py reads
+# this file. Each line is a case-insensitive Python regex, a tab, and what to write instead.
+# A hit is a prompt to check the sentence, not proof that it is wrong.
+# Most entries are from "148 AI words, phrases, and writing patterns to avoid"
+# (https://www.boki.io/blog/ai-phrases-to-avoid, 2026-12-09), keeping those that occur in engineering writing.
+
+# Mechanics from global/style.md
+[\u2014\u2013]	Use a comma, parentheses, or two sentences instead of the dash
+[\u201c\u201d\u2018\u2019]	Use straight quotes
+
+# Inflated words
+\bdelv(e|es|ed|ing)\b	Name what you looked at, or start with what you found
+\btapestry\b	Name the parts
+\bthe [\w-]+ landscape\b	Name the market, field, or change
+\bin the realm of\b	Name the field, or write "in"
+\bembark(s|ed|ing)? on\b	Write "start", or name the first step
+\bnavigat(e|es|ed|ing) the complexit	Name the difficulty
+\bleverag(e|es|ed|ing)\b	Write "use"
+\bharness(es|ed|ing)? the power\b	Say what it is used for
+\bfoster(s|ed|ing)? a culture\b	Name what people do
+\bempower(s|ed|ing)?\b	Say what they can now do
+\bstreamlin(e|es|ed|ing)\b	Name the step removed or the time saved
+\brobust(ly|ness)?\b	Say what input or failure it handles
+\bseamless(ly)?\b	Describe the steps, or say what no longer needs doing
+\bcutting[- ]edge\b	Say what is new
+\bpivotal\b	Say what breaks without it
+\bplays? an? (vital|crucial|key|critical|central) role\b	Say what breaks without it
+\bcomprehensive\b	Say what it covers, or what it leaves out
+\bholistic(ally)?\b	Name the parts
+\b(myriad|plethora)\b	Give the number
+\bmeticulous(ly)?\b	Describe the check you ran
+\bunderscor(e|es|ed|ing) the (importance|need)\b	Say why it matters
+\ba testament to\b	State the evidence
+\bsynerg(y|ies|istic)\b	Say what works better together, and how
+\bparadigm shift\b	Name the change
+\bever[- ]evolving\b	Name what changed and when
+\bboasts?\b	Write "has"
+
+# Openers
+\bin today's\b	Start with the reader's problem
+\bin an? (era|age|world) (of|where)\b	Start with the point
+\bin the digital age\b	Start with the point
+\bnow more than ever\b	Say what changed that makes it matter now
+\bhave you ever wondered\b	Give the answer
+\bimagine a world\b	Describe the real situation
+\bwhen it comes to\b	Start with the subject
+\blet's face it\b	State the fact
+\bbefore we (get started|begin|dive in)\b	Start
+\blet's (explore|dive|unpack|take a (closer )?look)\b	Start with the first point
+\bin this (article|post|guide|document|section),? (we|I)('ll| will)\b	Give the answer
+\blook no further\b	Say what you offer
+\byou're not alone\b	Describe the problem
+
+# Filler
+\bit(?:'s| is) (important|worth|crucial|essential) (to note|noting|mentioning|remembering)\b	State the fact
+\bit goes without saying\b	Say it or cut it
+\bneedless to say\b	Say it or cut it
+\bdive (into|deeper)\b	Start with the point
+\bdeep[- ]dive\b	Say what it covers
+\bhere's the thing\b	Start with the substance
+\bthe truth is\b	Cut it
+\blet me be clear\b	Cut it
+\bspoiler( alert)?:	State the point
+\bat the end of the day\b	Give the conclusion
+\bat its core\b	Give the definition
+\bas (mentioned|noted|discussed) (above|earlier|previously)\b	Link to the section, or cut
+(?:^|(?<=[.!?] ))(furthermore|moreover|additionally),	Join it to the previous sentence, or write "also"
+\bit could be argued\b	Make the claim, or cut it
+\bit (may|might) be the case\b	Make the claim, or say what you checked
+\bit seems (like|that)\b	Say what you checked, or make the claim
+
+# Hype
+\bgame[- ]chang(er|ers|ing)\b	Show the result with a number
+\brevolution(ary|i[sz](e|es|ed|ing))\b	Name the change
+\bgroundbreaking\b	Say what is new, with evidence
+\bunlock(s|ed|ing)? the (power|potential|full)\b	Say what it does
+\bto the next level\b	Name the target
+\bnext-(level|generation)\b	Say what is new
+\bsupercharg(e|es|ed|ing)\b	Say what gets faster, and by how much
+\b(best|world)[- ]class\b	Give the comparison and its source
+\bstate[- ]of[- ]the[- ]art\b	Say what it uses
+\b(blazing|lightning)[- ]fast\b	Give the time
+\beffortless(ly)?\b	List the steps
+\ba must[- ]have\b	Say who needs it and why
+\bskyrocket(s|ed|ing)?\b	Give the change and the period
+\bun(paralleled|matched|rivaled)\b	Name the advantage
+\bfuture[- ]proof\b	Say what you will review and when
+\bit's never been easier\b	Say what the tool does
+\bultimate guide\b	Say what it covers
+\ball-in-one\b	List what it does
+\bin (just )?a few clicks\b	Give the number of steps
+\bsimple yet powerful\b	Name one capability
+
+# Corporate cliches
+\bmove the needle\b	Name the metric and the change
+\bbest practices?\b	Name the practice
+\bdrive (results|impact|value|growth)\b	Name the metric
+\bactionable insights?\b	State the insight and the action
+\blow[- ]hanging fruit\b	Name the quick change
+\bunder the hood\b	Name the mechanism
+\bout of the box\b	Say what works without setup
+\bheavy lifting\b	Name the work
+\bsingle source of truth\b	Say what is stored there
+\badds? value\b	Name the value
+\bvalue[- ]add\b	Name the value
+\bahead of the curve\b	Say what to do
+\bnorth star\b	Name the metric
+\bcompetitive edge\b	Name the advantage
+\bflywheel\b	Describe the loop
+
+# Sentence patterns
+\bnot (just|only|merely)\b[^.]{1,80}\bbut\b	Say the second part
+\b(isn't|is not) (just |only )?about\b	Say what it is about
+\bgone are the days\b	Say what changed and when
+\bwhether you're an? \w+ or\b	Pick one reader
+\bbut what does (this|that|it) mean\b	Say what it means
+\bthe (result|best part|catch|kicker|answer)\?	State it
+\bhere's (why|how|what)\s*:	Explain without the lead-in
+\bwhat sets [\w ]{1,30} apart\b	Name the difference
+\blet that sink in\b	Cut it
+\bit (was|has been|is) (found|shown|reported|determined|decided) that\b	Name who found or decided it
+
+# Conclusions
+\b(in conclusion|to conclude|in summary|to sum up)\b	End on the last useful point or the next step
+\bthe bottom line\b	State the point
+\bby following these steps\b	Give the first step
+\bthe future of [\w ]{1,30} is bright\b	Cut it
+\bthe possibilities are endless\b	Name one real use
+\bembrace (the future|change)\b	Say what to change
+\bso what are you waiting for\b	Give the next step
+\bdon't miss out\b	Give the real deadline, if there is one
+\bi hope this helps\b	End on the last useful line
+\bhappy (coding|writing|hacking)\b	End on the last useful line
+\bkey takeaways\b	Cut a list that repeats the headings
+\byour journey\b	Say what the reader can do now

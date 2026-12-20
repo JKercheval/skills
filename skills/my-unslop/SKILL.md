@@ -42,6 +42,8 @@ Scan the text for the two faults that "How to write" opens with, and for the mec
   - detail the reader would assume or won't use, such as the checks that passed before a commit
 - Mechanics: em dashes, curly quotes, emoji, bold that marks nothing essential, and a first sentence that is not the answer or the point.
 
+When the text is in a file, or you can write it to one, also run the [phrase check](scripts/check_phrases.py): `python3 <skill-directory>/scripts/check_phrases.py <file>`. It prints each phrase from the [phrase list](references/ai-phrases.tsv) that it finds, with its line, column, and what to write instead. It skips code and text in double quotes. A hit is a sentence to reread, not a required change: fix it when the phrase stands in for a fact, a number, or the point, and keep it when it is the exact term, such as a document title.
+
 ## Check the edit
 
 Read the passage from the intended reader's perspective. If two readings are plausible, use the surrounding facts to resolve the ambiguity. For example, "retry twice" could mean two attempts in total or two more after the first. If the source doesn't establish the count, flag the ambiguity.
