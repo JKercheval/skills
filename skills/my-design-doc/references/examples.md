@@ -10,7 +10,9 @@ This one has a table of the parts, because five parts are involved and each need
 >
 > This is the design for the alignment doc "Keep build logs searchable for 30 days, then archive them", which says what would change for customers and why.
 >
-> A new archive job would copy each build's log from the search cluster to one compressed file in file storage, 30 days after the build finishes, and would then remove the log from the cluster. The builds table would record where each log is, and the log service would read that record to fetch a log from the right place. We chose one file for each build and an explicit record of its location because, with both, the log service would open an archived log with one read of file storage.
+> A new archive job would copy each build's log from Kiln's Elasticsearch cluster to one compressed file in file storage, 30 days after the build finishes, and would then remove the log from the cluster. The builds table would record where each log is, and the log service would read that record to fetch a log from the right place. We chose one file for each build and an explicit record of its location because, with both, the log service would open an archived log with one read of file storage.
+>
+> ---
 >
 > ## The parts
 >
@@ -68,6 +70,8 @@ This one has no headings and no table. It follows one event through the parts, b
 > This is the design for the alignment doc "Show an order as paid within seconds".
 >
 > Tessel reads each payment's status from the payment provider every 5 minutes. We propose a webhook endpoint that would store each event the provider sends and answer at once, and a worker that would apply the stored events to payments. The existing poller would stay, run once an hour, and apply what it finds through the same operation as the worker. We chose to store an event first and apply it afterwards because the provider sends an event again when the answer takes more than 5 seconds, so a slow update would otherwise cause repeated deliveries.
+>
+> ---
 >
 > A payment that settles would be handled in four steps:
 >
