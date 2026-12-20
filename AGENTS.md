@@ -10,7 +10,7 @@ This file is for agents working on this repo. It is not one of the global files.
 
 ## Rules
 
-- Pushing to `main` is fine in this repo.
+- Pushing to `main` is fine in this repo only if you can push to `origin`. Otherwise, never commit to `main`: push a branch to your fork and propose a pull request to `origin`.
 - This repo is public: keep private repo names, PR numbers and customer details out of files and commit messages.
 - Create and edit skills in `skills/`, never in `~/.claude/skills/` or `~/.agents/skills/`. A skill created there is not in this repo, so other machines don't get it.
 - Edit global instructions in `global/`, never in `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, or `~/.gemini/config/AGENTS.md`. `make sync` replaces those files, so an edit there survives only in a backup.
