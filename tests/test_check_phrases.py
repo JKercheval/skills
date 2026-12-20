@@ -90,3 +90,69 @@ def test_main_exit_codes(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> 
     assert cp.main([str(dirty)]) == 1
     assert capsys.readouterr().out == f'{dirty}:1:3: "seamless": Describe the steps, or say what no longer needs doing\n'
     assert cp.main([str(tmp_path / "missing.md")]) == 2
+
+
+def test_fence_closes_only_on_the_same_character(phrases: list[cp.Phrase]) -> None:
+    text = "~~~\n```\nleverage\n~~~\nA seamless upgrade.\n"
+
+    assert [(hit.line, hit.text) for hit in cp.find_hits(text, phrases)] == [(5, "seamless")]
+
+
+def test_shorter_fence_inside_a_longer_one_stays_code(phrases: list[cp.Phrase]) -> None:
+    text = "````\n```\nleverage\n````\nA seamless upgrade.\n"
+
+    assert [(hit.line, hit.text) for hit in cp.find_hits(text, phrases)] == [(5, "seamless")]
+
+
+def test_paired_example_inside_a_longer_fence_stays_code(phrases: list[cp.Phrase]) -> None:
+    text = "````\n```\nleverage\n```\n````\nA seamless upgrade.\n"
+
+    assert [(hit.line, hit.text) for hit in cp.find_hits(text, phrases)] == [(6, "seamless")]
+
+
+def test_skips_double_backtick_code(phrases: list[cp.Phrase]) -> None:
+    assert cp.find_hits("Set ``robust`` here and `a` then `b`.", phrases) == []
+    assert cp.find_hits("Use `` a `robust` b `` now.", phrases) == []
+
+
+def test_inch_mark_is_not_a_quote(phrases: list[cp.Phrase]) -> None:
+    hits = cp.find_hits('A 5" screen is robust and the "best" part.', phrases)
+
+    assert [hit.text for hit in hits] == ["robust"]
+
+
+def test_load_phrases_rejects_an_invalid_regex(tmp_path: Path) -> None:
+    path = tmp_path / "phrases.tsv"
+    path.write_text("(unclosed\tadvice\n")
+
+    with pytest.raises(ValueError, match="invalid regex"):
+        cp.load_phrases(path)
+
+
+def test_main_checks_every_file_and_exits_2_on_a_read_error(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    dirty = tmp_path / "dirty.md"
+    dirty.write_text("A seamless upgrade.\n")
+    binary = tmp_path / "binary.md"
+    binary.write_bytes(b"\xff\xfe")
+
+    assert cp.main([str(dirty), str(tmp_path / "missing.md"), str(binary), str(dirty)]) == 2
+    captured = capsys.readouterr()
+    assert captured.out.count('"seamless"') == 2
+    assert "missing.md" in captured.err
+    assert "binary.md" in captured.err
+    assert "Traceback" not in captured.err
+
+
+def test_main_exits_2_when_the_phrase_list_cannot_load(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    broken = tmp_path / "phrases.tsv"
+    broken.write_text("(unclosed\tadvice\n")
+    clean = tmp_path / "clean.md"
+    clean.write_text("The job drops the file.\n")
+    monkeypatch.setattr(cp, "PHRASES_FILE", broken)
+
+    assert cp.main([str(clean)]) == 2
+    assert "cannot load the phrase list" in capsys.readouterr().err
