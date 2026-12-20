@@ -18,6 +18,7 @@ otherwise 1 if there are hits and 0 if there are none.
 from __future__ import annotations
 
 import argparse
+import bisect
 import re
 import sys
 from dataclasses import dataclass
@@ -28,6 +29,8 @@ FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 # A code span opens and closes with backtick runs of the same length, as in CommonMark.
 INLINE_CODE = re.compile(r"(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)")
 DOUBLE_QUOTED = re.compile(r'(?<![\w"])"[^"\n]*"(?![\w"])')
+BLOCK_START = re.compile(r"^ {0,3}(?:[-*+]\s|\d+[.)]\s|>)")
+STANDALONE_LINE = re.compile(r"^ {0,3}(?:#|\|)")
 
 
 @dataclass(frozen=True)
@@ -73,8 +76,52 @@ def closes_fence(line: str, opening: str) -> bool:
     return len(stripped) >= len(opening) and stripped == opening[0] * len(stripped)
 
 
-def find_hits(text: str, phrases: list[Phrase], include_quoted: bool = False) -> list[Hit]:
-    hits: list[Hit] = []
+@dataclass(frozen=True)
+class Segment:
+    """One source line of a paragraph: its number, where it starts in the joined text, and the
+    indentation stripped from it."""
+
+    line: int
+    offset: int
+    indent: int
+
+
+@dataclass(frozen=True)
+class Paragraph:
+    text: str
+    segments: list[Segment]
+
+    def position(self, offset: int) -> tuple[int, int]:
+        """Return the 1-based line and column of an offset in the joined text."""
+        segment = self.segments[bisect.bisect_right([s.offset for s in self.segments], offset) - 1]
+        return segment.line, offset - segment.offset + segment.indent + 1
+
+
+def paragraphs(text: str) -> list[Paragraph]:
+    """
+    Group the prose outside code fences into paragraphs, joining soft line breaks with a space, so a
+    phrase split across two lines of a wrapped paragraph still matches. A list item or blockquote
+    starts a new paragraph, and a heading or table row is a paragraph by itself, so a pattern can't
+    match across separate items.
+    """
+    result: list[Paragraph] = []
+    lines: list[tuple[int, str]] = []
+
+    def flush() -> None:
+        if not lines:
+            return
+        parts: list[str] = []
+        segments: list[Segment] = []
+        offset = 0
+        for index, (number, line) in enumerate(lines):
+            part = line.rstrip() if index == 0 else line.strip()
+            indent = 0 if index == 0 else len(line) - len(line.lstrip())
+            segments.append(Segment(number, offset, indent))
+            parts.append(part)
+            offset += len(part) + 1
+        result.append(Paragraph(" ".join(parts), segments))
+        lines.clear()
+
     opening = ""
     for number, line in enumerate(text.splitlines(), start=1):
         if opening:
@@ -83,15 +130,37 @@ def find_hits(text: str, phrases: list[Phrase], include_quoted: bool = False) ->
             continue
         fence = FENCE.match(line)
         if fence:
+            flush()
             opening = fence.group(1)
             continue
-        checked = mask(INLINE_CODE, line)
+        if not line.strip():
+            flush()
+        elif STANDALONE_LINE.match(line):
+            flush()
+            lines.append((number, line))
+            flush()
+        else:
+            if BLOCK_START.match(line):
+                flush()
+            lines.append((number, line))
+    flush()
+    return result
+
+
+def find_hits(text: str, phrases: list[Phrase], include_quoted: bool = False) -> list[Hit]:
+    hits: list[Hit] = []
+    for paragraph in paragraphs(text):
+        checked = mask(INLINE_CODE, paragraph.text)
         if not include_quoted:
             checked = mask(DOUBLE_QUOTED, checked)
         for phrase in phrases:
             for match in phrase.pattern.finditer(checked):
-                text_matched = line[match.start() : match.end()].strip()
-                hits.append(Hit(number, match.start() + 1, text_matched, phrase.advice))
+                # A pattern that must follow a sentence start names the phrase itself `phrase`,
+                # so the column points at the phrase, not at the list marker or spaces before it.
+                group = "phrase" if "phrase" in phrase.pattern.groupindex else 0
+                start, end = match.span(group)
+                line, column = paragraph.position(start)
+                hits.append(Hit(line, column, paragraph.text[start:end].strip(), phrase.advice))
     return sorted(hits, key=lambda hit: (hit.line, hit.column))
 
 

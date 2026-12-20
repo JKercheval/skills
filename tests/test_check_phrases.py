@@ -156,3 +156,35 @@ def test_main_exits_2_when_the_phrase_list_cannot_load(
 
     assert cp.main([str(clean)]) == 2
     assert "cannot load the phrase list" in capsys.readouterr().err
+
+
+def test_finds_a_phrase_split_across_wrapped_lines(phrases: list[cp.Phrase]) -> None:
+    wrapped = "The run failed. It was found\n  that the cache was cold.\n"
+    unwrapped = "The run failed. It was found that the cache was cold.\n"
+
+    assert [(hit.line, hit.column, hit.text) for hit in cp.find_hits(wrapped, phrases)] == [
+        (1, 17, "It was found that")
+    ]
+    assert [hit.text for hit in cp.find_hits(unwrapped, phrases)] == ["It was found that"]
+
+
+def test_reports_the_line_and_column_on_a_continuation_line(phrases: list[cp.Phrase]) -> None:
+    text = "The upgrade is quick and\n    seamless for every user.\n"
+
+    assert [(hit.line, hit.column) for hit in cp.find_hits(text, phrases)] == [(2, 5)]
+
+
+def test_separate_list_items_are_not_joined(phrases: list[cp.Phrase]) -> None:
+    text = "- It checks not only the cache\n- but also the index.\n"
+
+    assert cp.find_hits(text, phrases) == []
+
+
+def test_heading_and_table_rows_are_separate_paragraphs(phrases: list[cp.Phrase]) -> None:
+    text = "## Not only fast\nbut cheap.\n| not only | x |\n| but | y |\n"
+
+    assert cp.find_hits(text, phrases) == []
+
+
+def test_code_span_can_cross_a_line_break(phrases: list[cp.Phrase]) -> None:
+    assert cp.find_hits("Set `cache.robust\n= true` first.\n", phrases) == []
