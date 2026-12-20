@@ -50,7 +50,6 @@ Take screenshots and recordings once, when you write this description, not durin
 
 ## What the reviewer needs
 
-- The title says what the PR does. The body opens with what was wrong or missing, then what a person sees now.
 - Don't walk through the diff or paste the commit log. The diff shows how the code works. The Decisions section says why the change is shaped as it is.
 - Explain what each linked issue is about so the reviewer can follow the description without opening it.
 - Expand every ticket ID, milestone label, or codename the first time it appears. Link the issue the PR closes, the PR it reverts or depends on, and the plan item it implements.

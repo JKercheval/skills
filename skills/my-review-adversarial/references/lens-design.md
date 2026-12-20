@@ -38,4 +38,4 @@ Is the complexity justified by what the code accomplishes?
 - Compatibility paths kept alive after a migration finished.
 - Does the user benefit justify the complexity? Every feature, option, and setting should be worth the complexity it adds. A half-finished feature is worse than a missing one.
 
-Simpler is better unless simpler is wrong. Three lines of duplication beat a premature abstraction.
+Simpler is better unless simpler is wrong.

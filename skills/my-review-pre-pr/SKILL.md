@@ -86,7 +86,6 @@ Whether a particular handler masks a problem belongs to the per-change review. W
 
 - Are there obviously related changes that should have been included but weren't, leaving the change half-done (a caller updated but not its callee, a flag added but never read)?
 - Flag every change that breaks existing callers, stored data, or a public API, and say whether the plan, commit messages, or a data migration show the break was intended. Treat an unintended break as critical.
-- Is new public API surface documented?
 - **Against the plan, if the user gave one:** does the branch deliver what each milestone's definition of done lists (its outcomes, the tests it named, documentation updates, and known limitations resolved or recorded)? Report anything listed and missing, and anything built that is not in the plan.
 
 **Out of scope. Don't raise it.** How the work is packaged for review: whether to split the change into several PRs or commits, how commits are organized, or whether the branch name describes the diff. That's the author's call. Review the code as one unit regardless of how it will ship. A coherent change that spans two unrelated features is fine. Only flag incoherence that is itself a code problem (a half-applied refactor, an unfinished integration seam), never the mere fact that distinct concerns travel together.
@@ -97,7 +96,6 @@ Whether a particular handler masks a problem belongs to the per-change review. W
 - Stylistic preferences without clear benefit.
 - Speculative concerns about hypothetical future needs.
 - Suggestions that don't actually raise the quality of this change.
-- PR and commit packaging and branch naming.
 
 ## Output
 
@@ -107,4 +105,4 @@ Give findings in priority order, focused on what's actionable:
 - **Worth considering:** improvements with clear benefit that aren't blockers. The author decides.
 - **Observations:** patterns worth noting, with no action required.
 
-For each finding, say why it matters in this specific change, not as a general principle, state its consequence rather than only its mechanism, and mark it confirmed or unconfirmed. If the change clears the bar, say so plainly. Don't manufacture findings to show diligence.
+For each finding, say why it matters in this specific change, not as a general principle, and mark it confirmed or unconfirmed. If the change clears the bar, say so plainly. Don't manufacture findings to show diligence.

@@ -96,7 +96,7 @@ Read design and product documents, plans, READMEs and the repository layout to u
 - Give the goal, constraints and observable result. For anything beyond a small fix, discuss the proposed approach before work starts. Ask what the best practice is, what an alternative costs and why the agent favors its approach. Weigh objections against the evidence.
 - Agree on verification before work starts. Ask agents to build and run a CLI, drive a UI in a browser or use a sandbox or test account for an external service. Ask the user for access if needed. For a UI, ask the implementer which browser tool it can use and report if none is available.
 - Ask what the change touches, how difficult it is and what could go wrong. End change briefs by requesting the behavior and files changed, each check's command and relevant output, and what remains undone. End question briefs by asking what the agent read or ran.
-- Review each result against the report requested. Use Git and GitHub checks such as `git status`, `git log`, `git branch`, `git fetch` and `gh pr view` to check what was committed, pushed or opened. Leave code and diffs to the agents.
+- Review each result against the report requested. Use Git and GitHub checks such as `git status`, `git log`, `git branch`, `git fetch` and `gh pr view` to check what was committed, pushed or opened.
 
 ## What to question
 
