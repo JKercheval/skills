@@ -22,7 +22,9 @@ def test_phrase_list_loads_and_every_entry_has_advice(phrases: list[cp.Phrase]) 
 def test_reports_line_column_and_advice(phrases: list[cp.Phrase]) -> None:
     hits = cp.find_hits("First line.\nWe leverage the cache.\n", phrases)
 
-    assert [(hit.line, hit.column, hit.text, hit.advice) for hit in hits] == [(2, 4, "leverage", 'Write "use"')]
+    assert [(hit.line, hit.column, hit.text, hit.advice) for hit in hits] == [
+        (2, 4, "leverage", 'Write "use", unless it is the statistics term (high-leverage points)')
+    ]
 
 
 def test_matching_ignores_case(phrases: list[cp.Phrase]) -> None:
@@ -188,3 +190,56 @@ def test_heading_and_table_rows_are_separate_paragraphs(phrases: list[cp.Phrase]
 
 def test_code_span_can_cross_a_line_break(phrases: list[cp.Phrase]) -> None:
     assert cp.find_hits("Set `cache.robust\n= true` first.\n", phrases) == []
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "The parser reports unmatched brackets and drops unmatched rows from the join.",
+        "The regression in today's build broke the export.",
+        "Store the totals in summary tables.",
+        "The bottom line of the chart shows the p95 latency.",
+        "The best class to subclass is the base reader.",
+        "What was the result? I could not tell from the log.",
+        "It waits for a lock, and then it continues.",
+    ],
+)
+def test_ordinary_engineering_sentences_have_no_hits(phrases: list[cp.Phrase], sentence: str) -> None:
+    assert cp.find_hits(sentence, phrases) == []
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("In today's world, caches matter.", "In today's"),
+        ("In summary, the cache works.", "In summary"),
+        ("The bottom line: it works.", "The bottom line:"),
+        ("The bottom line is that it works.", "The bottom line is"),
+        ("A best-in-class cache.", "best-in-class"),
+        ("A best in class cache.", "best in class"),
+        ("The result?", "The result?"),
+        ("It's not about speed.", "It's not about"),
+        ("They aren't about speed.", "aren't about"),
+        ("- Moreover, the index was stale.", "Moreover,"),
+        ("Done.  Moreover, the index was stale.", "Moreover,"),
+    ],
+)
+def test_targeted_forms_are_reported(phrases: list[cp.Phrase], text: str, expected: str) -> None:
+    assert [hit.text for hit in cp.find_hits(text, phrases)] == [expected]
+
+
+def test_sentence_start_column_points_at_the_phrase(phrases: list[cp.Phrase]) -> None:
+    hits = cp.find_hits("- Moreover, the index was stale.", phrases)
+
+    assert [(hit.line, hit.column) for hit in hits] == [(1, 3)]
+
+
+def test_a_wrapped_line_start_is_not_a_sentence_start(phrases: list[cp.Phrase]) -> None:
+    assert cp.find_hits("We cached it and\nmoreover, indexed it.", phrases) == []
+
+
+def test_statistics_sense_is_named_in_the_advice(phrases: list[cp.Phrase]) -> None:
+    hits = cp.find_hits("We use robust standard errors for high-leverage points.", phrases)
+
+    assert all("statistics term" in hit.advice for hit in hits)
+    assert [hit.text for hit in hits] == ["robust", "leverage"]

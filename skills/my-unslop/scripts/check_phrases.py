@@ -31,6 +31,9 @@ INLINE_CODE = re.compile(r"(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)")
 DOUBLE_QUOTED = re.compile(r'(?<![\w"])"[^"\n]*"(?![\w"])')
 BLOCK_START = re.compile(r"^ {0,3}(?:[-*+]\s|\d+[.)]\s|>)")
 STANDALONE_LINE = re.compile(r"^ {0,3}(?:#|\|)")
+# Matched against a joined paragraph, so `^` is the start of a paragraph or list item and a line
+# break inside a paragraph doesn't count as the start of a sentence.
+SENTENCE_START = r"(?:^\s*(?:(?:[-*+]|\d+[.)]|>|\#{1,6})\s+)?|(?<=[.!?])\s+)"
 
 
 @dataclass(frozen=True)
@@ -58,7 +61,7 @@ def load_phrases(path: Path | None = None) -> list[Phrase]:
         if not separator or not advice.strip():
             raise ValueError(f"{path}:{number}: expected a regex, a tab, and advice")
         try:
-            pattern = re.compile(regex, re.IGNORECASE)
+            pattern = re.compile(regex.replace("{START}", SENTENCE_START), re.IGNORECASE)
         except re.error as error:
             raise ValueError(f"{path}:{number}: invalid regex: {error}") from error
         phrases.append(Phrase(pattern, advice.strip()))

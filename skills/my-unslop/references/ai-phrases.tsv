@@ -1,6 +1,9 @@
 # Phrases that usually stand in for a fact the writer did not state. scripts/check_phrases.py reads
 # this file. Each line is a case-insensitive Python regex, a tab, and what to write instead.
 # A hit is a prompt to check the sentence, not proof that it is wrong.
+# {START} stands for the start of a sentence: the start of a paragraph or list item, or the end of
+# the previous sentence. A pattern that uses it names the phrase itself (?P<phrase>...), so the
+# reported column points at the phrase.
 # Most entries are from "148 AI words, phrases, and writing patterns to avoid"
 # (https://www.boki.io/blog/ai-phrases-to-avoid, 2026-12-09), keeping those that occur in engineering writing.
 
@@ -15,12 +18,12 @@
 \bin the realm of\b	Name the field, or write "in"
 \bembark(s|ed|ing)? on\b	Write "start", or name the first step
 \bnavigat(e|es|ed|ing) the complexit	Name the difficulty
-\bleverag(e|es|ed|ing)\b	Write "use"
+\bleverag(e|es|ed|ing)\b	Write "use", unless it is the statistics term (high-leverage points)
 \bharness(es|ed|ing)? the power\b	Say what it is used for
 \bfoster(s|ed|ing)? a culture\b	Name what people do
 \bempower(s|ed|ing)?\b	Say what they can now do
 \bstreamlin(e|es|ed|ing)\b	Name the step removed or the time saved
-\brobust(ly|ness)?\b	Say what input or failure it handles
+\brobust(ly|ness)?\b	Say what input or failure it handles, unless it is the statistics term (robust standard errors)
 \bseamless(ly)?\b	Describe the steps, or say what no longer needs doing
 \bcutting[- ]edge\b	Say what is new
 \bpivotal\b	Say what breaks without it
@@ -37,7 +40,7 @@
 \bboasts?\b	Write "has"
 
 # Openers
-\bin today's\b	Start with the reader's problem
+{START}(?P<phrase>in today's)\b	Start with the reader's problem
 \bin an? (era|age|world) (of|where)\b	Start with the point
 \bin the digital age\b	Start with the point
 \bnow more than ever\b	Say what changed that makes it matter now
@@ -64,7 +67,7 @@
 \bat the end of the day\b	Give the conclusion
 \bat its core\b	Give the definition
 \bas (mentioned|noted|discussed) (above|earlier|previously)\b	Link to the section, or cut
-(?:^|(?<=[.!?] ))(furthermore|moreover|additionally),	Join it to the previous sentence, or write "also"
+{START}(?P<phrase>(furthermore|moreover|additionally),)	Join it to the previous sentence, or write "also"
 \bit could be argued\b	Make the claim, or cut it
 \bit (may|might) be the case\b	Make the claim, or say what you checked
 \bit seems (like|that)\b	Say what you checked, or make the claim
@@ -77,13 +80,13 @@
 \bto the next level\b	Name the target
 \bnext-(level|generation)\b	Say what is new
 \bsupercharg(e|es|ed|ing)\b	Say what gets faster, and by how much
-\b(best|world)[- ]class\b	Give the comparison and its source
+\b(best[- ]in[- ]class|world[- ]class)\b	Give the comparison and its source
 \bstate[- ]of[- ]the[- ]art\b	Say what it uses
 \b(blazing|lightning)[- ]fast\b	Give the time
 \beffortless(ly)?\b	List the steps
 \ba must[- ]have\b	Say who needs it and why
 \bskyrocket(s|ed|ing)?\b	Give the change and the period
-\bun(paralleled|matched|rivaled)\b	Name the advantage
+\bun(paralleled|rivaled)\b	Name the advantage
 \bfuture[- ]proof\b	Say what you will review and when
 \bit's never been easier\b	Say what the tool does
 \bultimate guide\b	Say what it covers
@@ -110,19 +113,19 @@
 
 # Sentence patterns
 \bnot (just|only|merely)\b[^.]{1,80}\bbut\b	Say the second part
-\b(isn't|is not) (just |only )?about\b	Say what it is about
+\b(isn't|aren't|wasn't|(it's|is|are|was) not) (just |only )?about\b	Say what it is about
 \bgone are the days\b	Say what changed and when
 \bwhether you're an? \w+ or\b	Pick one reader
 \bbut what does (this|that|it) mean\b	Say what it means
-\bthe (result|best part|catch|kicker|answer)\?	State it
+{START}(?P<phrase>the (result|best part|catch|kicker|answer)\?)	State it
 \bhere's (why|how|what)\s*:	Explain without the lead-in
 \bwhat sets [\w ]{1,30} apart\b	Name the difference
 \blet that sink in\b	Cut it
 \bit (was|has been|is) (found|shown|reported|determined|decided) that\b	Name who found or decided it
 
 # Conclusions
-\b(in conclusion|to conclude|in summary|to sum up)\b	End on the last useful point or the next step
-\bthe bottom line\b	State the point
+{START}(?P<phrase>in conclusion|to conclude|in summary|to sum up)\b	End on the last useful point or the next step
+\bthe bottom line(:|\s+is\b)	State the point
 \bby following these steps\b	Give the first step
 \bthe future of [\w ]{1,30} is bright\b	Cut it
 \bthe possibilities are endless\b	Name one real use
