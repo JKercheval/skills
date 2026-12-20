@@ -30,8 +30,10 @@ When you add detail to fix the first, check that each added word tells me someth
 - Headings in sentence case. Code in code font. Link text says where the link goes.
 - Name a document, ticket, or pull request by its title, and link it.
 - Bold only what I must not miss.
-- No flattery, chatbot phrases ("Great question!"), filler ("it is important to note that"), trailing "-ing" phrases that restate the point ("ensuring consistency"), "not just X, but Y", forced groups of three, or closing summary.
+- No flattery, chatbot phrases ("Great question!"), filler ("it is important to note that"), trailing "-ing" phrases that restate the point ("ensuring consistency"), "not just X, but Y" and its variants ("X isn't about Y. It's about Z.", "No X. Just Z."), forced groups of three, or closing summary.
 - No slogans or inflated words ("leverage", "serves as"). No fragments or arrow chains.
+- No setup that holds back the point: a question the next sentence answers ("The result?"), "Here's why:", "Let that sink in", or a one-sentence paragraph written for effect. State the point in the sentence.
+- Name who found or did something: "the load test showed", not "it was found that". Make each point once, in the section where the reader needs it, not again in later sections.
 - A table cell follows the same rules as a sentence. Write the full sentence when a short phrase would make me guess what it refers to, and keep quotation marks on text you are quoting.
 - Describe effort by what a change touches (files, systems, owners, what could break, how hard it is to undo), never in hours or days of human work.
 
